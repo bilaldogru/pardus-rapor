@@ -18,6 +18,58 @@ yuzde_bekle 2097152 524288 75.0
 yuzde_bekle 2097152 1572864 25.0
 echo 'Geçti: yüzde hesabı (%75 ve %25)'
 
+export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
+export RAPOR_DIZINI="$gecici/raporlar"
+bash rapor.sh --kaydet > "$gecici/kaydet-1"
+bash rapor.sh --kaydet > "$gecici/kaydet-2"
+kayit_dosyalari=("$RAPOR_DIZINI"/*.csv)
+[[ ${#kayit_dosyalari[@]} == 1 ]]
+kayit_dosyasi=${kayit_dosyalari[0]}
+[[ $(grep -c '^zaman,' "$kayit_dosyasi") == 1 ]]
+[[ $(wc -l < "$kayit_dosyasi") == 3 ]]
+echo 'Geçti: tarihli kayıt ve tek CSV başlığı'
+
+export MEMINFO_DOSYASI="$gecici/gecersiz olcum"
+printf 'MemTotal: 10 kB\n' > "$MEMINFO_DOSYASI"
+onceki_satir_sayisi=$(wc -l < "$kayit_dosyasi")
+kod=0
+bash rapor.sh --kaydet > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 1 && ! -s "$gecici/out" && -s "$gecici/err" ]]
+[[ $(wc -l < "$kayit_dosyasi") == "$onceki_satir_sayisi" ]]
+echo 'Geçti: hatalı ölçüm geçmişe eklenmiyor'
+
+export RAPOR_DIZINI="$gecici/gecmis"
+mkdir -p -- "$RAPOR_DIZINI"
+printf '%s\n' \
+    'zaman,toplam_kib,kullanilabilir_kib' \
+    '2026-12-13T00:01:00+03:00,1000,100' \
+    '2026-12-13T00:02:00+03:00,1000,20' \
+    '2026-12-13T00:03:00+03:00,1000,300' \
+    > "$RAPOR_DIZINI/bellek-2026-12-13.csv"
+printf '%s\n' \
+    'zaman,toplam_kib,kullanilabilir_kib' \
+    '2026-12-14T00:01:00+03:00,1000,4' \
+    '2026-12-14T00:02:00+03:00,1000,20' \
+    '2026-12-14T00:03:00+03:00,1000,50' \
+    > "$RAPOR_DIZINI/bellek-2026-12-14.csv"
+gecmis=$(bash rapor.sh --gecmis)
+beklenen=$'zaman,toplam_kib,kullanilabilir_kib\n2026-12-14T00:01:00+03:00,1000,4\n2026-12-13T00:02:00+03:00,1000,20\n2026-12-14T00:02:00+03:00,1000,20\n2026-12-14T00:03:00+03:00,1000,50\n2026-12-13T00:01:00+03:00,1000,100'
+[[ $gecmis == "$beklenen" ]]
+echo 'Geçti: en düşük beş ölçüm sayısal sıralanıyor'
+
+export RAPOR_DIZINI="$gecici/az-gecmis"
+mkdir -p -- "$RAPOR_DIZINI"
+printf '%s\n' \
+    'zaman,toplam_kib,kullanilabilir_kib' \
+    '2026-12-13T00:01:00+03:00,1000,25' \
+    > "$RAPOR_DIZINI/bellek-2026-12-13.csv"
+[[ $(bash rapor.sh --gecmis | wc -l) == 2 ]]
+export RAPOR_DIZINI="$gecici/bos-gecmis"
+kod=0
+bash rapor.sh --gecmis > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 1 && ! -s "$gecici/out" && -s "$gecici/err" ]]
+echo 'Geçti: beşten az ve boş geçmiş'
+
 export MEMINFO_DOSYASI="$gecici/test verisi"
 hata_bekle() {
     local kod=0

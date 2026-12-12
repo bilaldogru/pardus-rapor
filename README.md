@@ -27,6 +27,8 @@ make
 make test
 bash rapor.sh --rapor
 bash rapor.sh --csv
+bash rapor.sh --kaydet
+bash rapor.sh --gecmis
 MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
 ```
 
@@ -49,13 +51,21 @@ C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
 `--csv` çıktısı otomasyonda sayıların hassasiyetini korumak için ham KiB
 değerlerini kullanır.
 
+`--kaydet`, başarılı ölçümü `raporlar/bellek-YYYY-AA-GG.csv` dosyasına ekler.
+Dosya ilk kez oluşturulurken CSV başlığı yalnızca bir kez yazılır. `--gecmis`,
+tüm günlük dosyalardaki kullanılabilir belleği sayısal olarak sıralar ve en
+düşük beş ölçümü gösterir. Test veya özel kullanım için kayıt dizini
+`RAPOR_DIZINI` ortam değişkeniyle değiştirilebilir.
+
 ## Mimari
 
 - `src/sistem.c`: `MemTotal` ve `MemAvailable` alanlarını sıradan bağımsız
   okur, birimi ve tutarlılığı denetler.
-- `rapor.sh`: ölçümü çağırır, rapor/CSV biçimine dönüştürür ve çıkış kodlarını
-  yönetir.
-- `tests/test.sh`: sabit veriyi, yüzde hesabını ve hatalı girişleri sınar.
+- `rapor.sh`: CLI seçeneklerini ortak Bash fonksiyonlarına yönlendirir.
+- `lib/rapor-fonksiyonlari.sh`: ölçüm, rapor, CSV kayıt ve geçmiş iş
+  kurallarını içerir.
+- `tests/test.sh`: sabit veriyi, yüzde hesabını, kayıt/geçmiş akışını ve hatalı
+  girişleri sınar.
 - `Makefile`: derleme, test ve temizlik komutlarını tek yerde toplar.
 
 ## Doğrulama durumu
@@ -74,6 +84,6 @@ değerlerini kullanır.
 3. rapor.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
-Henüz geçmiş, zamanlama, kalıcı günlük veya menü yok. `--csv` yalnızca standart
-çıktıya yazar. Kaynak dosya hatasında çıkış kodu 1, geçersiz kullanımda 2
-döner. Pardus doğrulaması ayrıca kaydedilecektir.
+Henüz zamanlama, kalıcı günlük veya menü yok. `--csv` yalnızca standart çıktıya
+yazar; kalıcı kayıt için `--kaydet` kullanılır. Kaynak dosya hatasında çıkış
+kodu 1, geçersiz kullanımda 2 döner.

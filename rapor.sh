@@ -1,30 +1,12 @@
 #!/usr/bin/env bash
 set -o pipefail
-dizin=$(cd -- "$(dirname -- "$0")" && pwd) || exit 1
+betik_dizini=$(cd -- "$(dirname -- "$0")" && pwd) || exit 1
 kaynak=${MEMINFO_DOSYASI:-/proc/meminfo}
+rapor_dizini=${RAPOR_DIZINI:-"$betik_dizini/raporlar"}
 
-yardim() {
-    printf '%s\n' 'Kullanım: ./rapor.sh --rapor | --csv | --yardim'
-}
-
-olcum_al() {
-    if [[ ! -x "$dizin/sistem-bilgi" ]]; then
-        echo 'Önce proje klasöründe make çalıştır.' >&2
-        return 1
-    fi
-    local veri
-    veri=$("$dizin/sistem-bilgi" "$kaynak") || return 1
-    IFS=$'\t' read -r toplam uygun <<< "$veri"
-}
-
-rapor_goster() {
-    # Kullanılabilir bellek, boş belleğin yanında geri kazanılabilir alanı da içerir.
-    LC_ALL=C awk -v t="$toplam" -v u="$uygun" 'BEGIN {
-        printf "Toplam bellek       %.1f MiB\n", t / 1024
-        printf "Kullanılabilir      %.1f MiB\n", u / 1024
-        printf "Tahmini kullanım    %.1f%%\n", 100 * (t-u) / t
-    }'
-}
+# CLI, ileride eklenecek TUI ve GUI aynı iş kurallarını buradan kullanacak.
+# shellcheck source=lib/rapor-fonksiyonlari.sh
+source "$betik_dizini/lib/rapor-fonksiyonlari.sh" || exit 1
 
 if (( $# != 1 )); then
     yardim >&2
@@ -32,11 +14,9 @@ if (( $# != 1 )); then
 fi
 case "$1" in
     --rapor) olcum_al && rapor_goster ;;
-    --csv)
-        olcum_al || exit 1
-        zaman=$(date -Iseconds) || exit 1
-        printf 'zaman,toplam_kib,kullanilabilir_kib\n%s,%s,%s\n' "$zaman" "$toplam" "$uygun"
-        ;;
+    --csv) csv_goster ;;
+    --kaydet) olcum_kaydet ;;
+    --gecmis) gecmis_goster ;;
     --yardim) yardim ;;
     *) yardim >&2; exit 2 ;;
 esac
