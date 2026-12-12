@@ -1,0 +1,12 @@
+CC = gcc
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -O2
+
+sistem-bilgi: src/sistem.c
+	$(CC) $(CFLAGS) $< -o $@
+
+.PHONY: test clean
+test: sistem-bilgi
+	bash tests/test.sh
+
+clean:
+	rm -f sistem-bilgi

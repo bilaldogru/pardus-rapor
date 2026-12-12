@@ -1,0 +1,5 @@
+/sistem-bilgi
+/raporlar/
+*.log
+
+/yerel/
