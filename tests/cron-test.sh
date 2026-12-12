@@ -55,7 +55,7 @@ done
 cmp -- "$gecici/ilk-kayit" "$SAHTE_CRONTAB"
 [[ $(wc -l < "$SAHTE_YAZMALAR") -eq 2 ]]
 
-bash rapor.sh --cron-kaldir >/dev/null
+DUSUK_BELLEK_ESIGI=abc bash rapor.sh --cron-kaldir >/dev/null
 cmp -- "$gecici/ozgun" "$SAHTE_CRONTAB"
-[[ $(bash rapor.sh --cron-durum) == 'Zamanlanmış rapor görevi yok.' ]]
+[[ $(DUSUK_BELLEK_ESIGI=abc bash rapor.sh --cron-durum) == 'Zamanlanmış rapor görevi yok.' ]]
 echo 'Geçti: cron ekleme, durum, tekrar kontrolü, hata akışı ve güvenli kaldırma'

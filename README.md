@@ -70,8 +70,9 @@ Ayarlar ortam değişkenleriyle verilir; verilmezse varsayılan kullanılır.
 | `DUSUK_BELLEK_ESIGI` | `20` | Kullanılabilir bellek yüzdesi bu değerin altındaysa durum `DÜŞÜK` olur |
 
 Eşik düzenli ifadeyle (`^[0-9]{1,3}$`) ve ardından 0–100 aralığıyla
-denetlenir. `abc`, `101`, `-5` veya `12.5` gibi değerlerde araç hatayı günlüğe
-yazmayı dener ve ölçüm almadan çıkış kodu 2 ile durur.
+denetlenir. `abc`, `101`, `-5` veya `12.5` gibi değerlerde ölçüm komutları
+hatayı günlüğe yazmayı dener ve çıkış kodu 2 ile durur. Yardım, geçmişi
+listeleme ve cron yönetimi bu ayardan bağımsız çalışır.
 
 ```bash
 DUSUK_BELLEK_ESIGI=30 bash rapor.sh --rapor
@@ -120,6 +121,9 @@ görevler yönetilir.
   `--rapor`, `--csv` ve sabit örnek çıktıları doğrulandı.
 - Pardus 25 üzerinde 12 Aralık 2026'da `make clean && make test` 9 test
   grubuyla geçti; gerçek ölçümle `--kaydet` ve `--gecmis` doğrulandı.
+- Pardus 25.2 üzerinde `make clean && make test` ile eşzamanlı CSV yazımı,
+  geçersiz eşikte yardım ve cron yönetimi doğrulandı. Cron yönetim testleri
+  gerçek kullanıcı tablosu yerine geçici bir test tablosu kullanır.
 
 ## İlk alıştırma
 

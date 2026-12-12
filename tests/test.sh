@@ -144,6 +144,9 @@ for deger in abc 101 -5 12.5 1000 ' 50' '5 0'; do
 done
 echo 'Geçti: eşik ayarı ve 0-100 denetimi'
 
+[[ $(DUSUK_BELLEK_ESIGI=abc bash rapor.sh --yardim) == 'Kullanım:'* ]]
+echo 'Geçti: geçersiz eşikte yardım kullanılabiliyor'
+
 export RAPOR_DIZINI="$gecici/gunluk"
 gunluk="$RAPOR_DIZINI/rapor.log"
 : > "$gecici/akis-out"; : > "$gecici/akis-err"

@@ -14,20 +14,22 @@ source "$betik_dizini/lib/rapor-fonksiyonlari.sh" || exit 1
 # shellcheck source=lib/cron-fonksiyonlari.sh
 source "$betik_dizini/lib/cron-fonksiyonlari.sh" || exit 1
 
-esik_dogrula || exit 2
-bagimliliklari_denetle cli || exit 1
-
 if (( $# != 1 )); then
     yardim >&2
     exit 2
 fi
+case "$1" in
+    --yardim) yardim; exit 0 ;;
+    --rapor|--csv|--kaydet) esik_dogrula || exit 2 ;;
+esac
+bagimliliklari_denetle cli || exit 1
+
 case "$1" in
     --rapor) olcum_al && rapor_goster ;;
     --csv) csv_goster ;;
     --kaydet) olcum_kaydet ;;
     --gecmis) gecmis_goster ;;
     --cron-ekle|--cron-durum|--cron-kaldir) cron_yonet "$1" ;;
-    --yardim) yardim; exit 0 ;;
     *)
         hata_bildir "Geçersiz seçenek: $1"
         yardim >&2
