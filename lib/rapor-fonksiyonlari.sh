@@ -11,7 +11,7 @@ gunluk_yaz() {
     zaman_damgasi=$(date -Iseconds 2>/dev/null) || zaman_damgasi='tarih-alinamadi'
     if mkdir -p -- "$rapor_dizini" 2>/dev/null &&
         printf '%s [%s] %s\n' "$zaman_damgasi" "$seviye" "$mesaj" \
-            >> "$gunluk_dosyasi" 2>/dev/null; then
+            2>/dev/null >> "$gunluk_dosyasi"; then
         return 0
     fi
     # Günlük yazılamasa da asıl işlem sürsün; uyarı yalnızca bir kez gösterilir.
@@ -40,7 +40,7 @@ esik_dogrula() {
 bagimliliklari_denetle() {
     # Kip: cli, tui veya gui. CLI grafik oturum gerektirmez.
     local kip=${1:-cli} program eksik=0
-    local -a programlar=(awk sort head date mkdir)
+    local -a programlar=(awk sort date mkdir)
     case "$kip" in
         cli) ;;
         tui) programlar+=(whiptail) ;;
@@ -140,13 +140,16 @@ gecmis_goster() {
     fi
 
     local sonuc
-    sonuc=$(
+    if ! sonuc=$(
         LC_ALL=C awk -F, \
             'FNR > 1 && $2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ { print }' \
             "${dosyalar[@]}" |
         LC_ALL=C sort -t, -k3,3n -k1,1 |
-        head -n 5
-    )
+        awk 'NR <= 5'
+    ); then
+        hata_bildir 'Ölçüm geçmişi okunamadı veya sıralanamadı.'
+        return 1
+    fi
     if [[ -z "$sonuc" ]]; then
         hata_bildir 'Henüz kayıt yok.'
         return 1

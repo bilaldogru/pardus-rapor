@@ -68,8 +68,8 @@ Ayarlar ortam değişkenleriyle verilir; verilmezse varsayılan kullanılır.
 | `DUSUK_BELLEK_ESIGI` | `20` | Kullanılabilir bellek yüzdesi bu değerin altındaysa durum `DÜŞÜK` olur |
 
 Eşik düzenli ifadeyle (`^[0-9]{1,3}$`) ve ardından 0–100 aralığıyla
-denetlenir. `abc`, `101`, `-5` veya `12.5` gibi değerlerde araç hiçbir işlem
-yapmadan çıkış kodu 2 ile durur.
+denetlenir. `abc`, `101`, `-5` veya `12.5` gibi değerlerde araç hatayı günlüğe
+yazmayı dener ve ölçüm almadan çıkış kodu 2 ile durur.
 
 ```bash
 DUSUK_BELLEK_ESIGI=30 bash rapor.sh --rapor
@@ -88,7 +88,7 @@ Seviyeler `BILGI`, `UYARI` (kayıtta düşük bellek) ve `HATA`'dır. Günlük
 yazılamazsa asıl işlem sürer ve stderr'e bir kez uyarı verilir.
 
 Araç başlarken gerekli programları bir Bash dizisi ve `for` döngüsüyle denetler.
-CLI kipi `awk`, `sort`, `head`, `date` ve `mkdir` ister, grafik oturum gerektirmez.
+CLI kipi `awk`, `sort`, `date` ve `mkdir` kullanır. Grafik oturum gerektirmez.
 Sonraki aşamalarda TUI kipi `whiptail`, GUI kipi `zenity` ve grafik oturum
 denetimini aynı fonksiyondan kullanacaktır.
 

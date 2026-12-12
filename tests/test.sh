@@ -58,6 +58,17 @@ beklenen=$'zaman,toplam_kib,kullanilabilir_kib\n2026-12-14T00:01:00+03:00,1000,4
 [[ $gecmis == "$beklenen" ]]
 echo 'Geçti: en düşük beş ölçüm sayısal sıralanıyor'
 
+# Sıralayıcı çıktı üretse bile hata kodu döndürürse kısmi rapor gösterilmemeli.
+(
+    sort() { command sort "$@"; return 7; }
+    export -f sort
+    kod=0
+    bash rapor.sh --gecmis > "$gecici/out" 2> "$gecici/err" || kod=$?
+    [[ $kod == 1 && ! -s "$gecici/out" ]]
+    grep -q 'Ölçüm geçmişi okunamadı veya sıralanamadı' "$gecici/err"
+)
+echo 'Geçti: sıralama hatasında kısmi geçmiş gösterilmiyor'
+
 export RAPOR_DIZINI="$gecici/az-gecmis"
 mkdir -p -- "$RAPOR_DIZINI"
 printf '%s\n' \
@@ -132,9 +143,15 @@ grep -q 'günlük yazılamadı' "$gecici/err"
 grep -q 'günlük yazılamadı' "$gecici/err"
 echo 'Geçti: yazılamayan dizin'
 
+export RAPOR_DIZINI="$gecici/gunluk-engelli"
+mkdir -p -- "$RAPOR_DIZINI/rapor.log"
+[[ $(bash rapor.sh --rapor 2> "$gecici/err") == *'kullanım    75.0%'* ]]
+[[ $(< "$gecici/err") == "Uyarı: günlük yazılamadı: $RAPOR_DIZINI/rapor.log" ]]
+echo 'Geçti: günlük dosyası açılamadığında yalnız araç uyarıyor'
+
 export RAPOR_DIZINI="$gecici/eksik"
 mkdir -p -- "$gecici/bin"
-for program in dirname date mkdir awk head; do
+for program in dirname date mkdir awk; do
     ln -s -- "$(command -v "$program")" "$gecici/bin/$program"
 done
 kod=0
