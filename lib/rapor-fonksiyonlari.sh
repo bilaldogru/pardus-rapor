@@ -5,14 +5,79 @@ yardim() {
         'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --yardim'
 }
 
+gunluk_yaz() {
+    # Kullanım: gunluk_yaz SEVIYE "mesaj". Her satır tarihle başlar ve >> ile eklenir.
+    local seviye=$1 mesaj=$2 zaman_damgasi
+    zaman_damgasi=$(date -Iseconds 2>/dev/null) || zaman_damgasi='tarih-alinamadi'
+    if mkdir -p -- "$rapor_dizini" 2>/dev/null &&
+        printf '%s [%s] %s\n' "$zaman_damgasi" "$seviye" "$mesaj" \
+            >> "$gunluk_dosyasi" 2>/dev/null; then
+        return 0
+    fi
+    # Günlük yazılamasa da asıl işlem sürsün; uyarı yalnızca bir kez gösterilir.
+    if [[ -z ${gunluk_uyarisi_verildi:-} ]]; then
+        printf 'Uyarı: günlük yazılamadı: %s\n' "$gunluk_dosyasi" >&2
+        gunluk_uyarisi_verildi=1
+    fi
+    return 1
+}
+
+hata_bildir() {
+    # Hata hem kullanıcıya (stderr) gösterilir hem de günlüğe eklenir.
+    printf '%s\n' "$1" >&2
+    gunluk_yaz HATA "$1"
+}
+
+esik_dogrula() {
+    # Yalnızca 1-3 basamaklı tam sayı kabul edilir; ardından 0-100 aralığı denetlenir.
+    if [[ ! $esik =~ ^[0-9]{1,3}$ ]] || (( 10#$esik > 100 )); then
+        hata_bildir "Geçersiz DUSUK_BELLEK_ESIGI: '$esik' (0-100 arası tam sayı olmalı)"
+        return 1
+    fi
+    esik=$((10#$esik))   # 007 gibi baştaki sıfırları temizle
+}
+
+bagimliliklari_denetle() {
+    # Kip: cli, tui veya gui. CLI grafik oturum gerektirmez.
+    local kip=${1:-cli} program eksik=0
+    local -a programlar=(awk sort head date mkdir)
+    case "$kip" in
+        cli) ;;
+        tui) programlar+=(whiptail) ;;
+        gui) programlar+=(zenity) ;;
+        *) hata_bildir "Bilinmeyen kip: $kip"; return 1 ;;
+    esac
+
+    for program in "${programlar[@]}"; do
+        if ! command -v -- "$program" > /dev/null 2>&1; then
+            hata_bildir "Eksik program: $program ($kip kipi için gerekli)"
+            eksik=1
+        fi
+    done
+    if [[ $kip == gui && -z ${DISPLAY:-}${WAYLAND_DISPLAY:-} ]]; then
+        hata_bildir 'Grafik oturum bulunamadı; CLI kipini kullan.'
+        eksik=1
+    fi
+    return "$eksik"
+}
+
 olcum_al() {
     if [[ ! -x "$betik_dizini/sistem-bilgi" ]]; then
-        echo 'Önce proje klasöründe make çalıştır.' >&2
+        hata_bildir 'Önce proje klasöründe make çalıştır.'
         return 1
     fi
     local veri
-    veri=$("$betik_dizini/sistem-bilgi" "$kaynak") || return 1
+    if ! veri=$("$betik_dizini/sistem-bilgi" "$kaynak"); then
+        gunluk_yaz HATA "Ölçüm alınamadı (kaynak: $kaynak)"
+        return 1
+    fi
     IFS=$'\t' read -r toplam uygun <<< "$veri"
+}
+
+dusuk_bellek_mi() {
+    # Kullanılabilir oran eşiğin altındaysa 0 (doğru), değilse 1 döner.
+    LC_ALL=C awk -v t="$toplam" -v u="$uygun" -v e="$esik" \
+        'BEGIN { exit !(100 * u / t < e) }'
 }
 
 rapor_goster() {
@@ -22,6 +87,11 @@ rapor_goster() {
         printf "Kullanılabilir      %.1f MiB\n", u / 1024
         printf "Tahmini kullanım    %.1f%%\n", 100 * (t-u) / t
     }'
+    if dusuk_bellek_mi; then
+        printf 'Bellek durumu       DÜŞÜK (kullanılabilir < %%%s)\n' "$esik"
+    else
+        printf 'Bellek durumu       Normal (eşik %%%s)\n' "$esik"
+    fi
 }
 
 csv_baslik_yaz() {
@@ -52,6 +122,10 @@ olcum_kaydet() {
     fi
     csv_satiri_yaz >> "$hedef" || return 1
     printf 'Kaydedildi: %s\n' "$hedef"
+    gunluk_yaz BILGI "Ölçüm kaydedildi: $hedef"
+    if dusuk_bellek_mi; then
+        gunluk_yaz UYARI "Düşük bellek: $uygun / $toplam KiB (eşik %$esik)"
+    fi
 }
 
 gecmis_goster() {
@@ -61,7 +135,7 @@ gecmis_goster() {
     shopt -u nullglob
 
     if (( ${#dosyalar[@]} == 0 )); then
-        echo 'Henüz kayıt yok.' >&2
+        hata_bildir 'Henüz kayıt yok.'
         return 1
     fi
 
@@ -74,7 +148,7 @@ gecmis_goster() {
         head -n 5
     )
     if [[ -z "$sonuc" ]]; then
-        echo 'Henüz kayıt yok.' >&2
+        hata_bildir 'Henüz kayıt yok.'
         return 1
     fi
 

@@ -39,6 +39,7 @@ verisi kullanmayı sağlar. Son komutun beklenen çıktısı:
 Toplam bellek       4096.0 MiB
 Kullanılabilir      1024.0 MiB
 Tahmini kullanım    75.0%
+Bellek durumu       Normal (eşik %20)
 ```
 
 C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
@@ -54,18 +55,53 @@ değerlerini kullanır.
 `--kaydet`, başarılı ölçümü `raporlar/bellek-YYYY-AA-GG.csv` dosyasına ekler.
 Dosya ilk kez oluşturulurken CSV başlığı yalnızca bir kez yazılır. `--gecmis`,
 tüm günlük dosyalardaki kullanılabilir belleği sayısal olarak sıralar ve en
-düşük beş ölçümü gösterir. Test veya özel kullanım için kayıt dizini
-`RAPOR_DIZINI` ortam değişkeniyle değiştirilebilir.
+düşük beş ölçümü gösterir.
+
+## Ayarlar
+
+Ayarlar ortam değişkenleriyle verilir; verilmezse varsayılan kullanılır.
+
+| Değişken | Varsayılan | Anlamı |
+|---|---|---|
+| `MEMINFO_DOSYASI` | `/proc/meminfo` | Ölçüm kaynağı (test için sabit dosya) |
+| `RAPOR_DIZINI` | `raporlar/` | CSV kayıtları ve günlük dosyasının dizini |
+| `DUSUK_BELLEK_ESIGI` | `20` | Kullanılabilir bellek yüzdesi bu değerin altındaysa durum `DÜŞÜK` olur |
+
+Eşik düzenli ifadeyle (`^[0-9]{1,3}$`) ve ardından 0–100 aralığıyla
+denetlenir. `abc`, `101`, `-5` veya `12.5` gibi değerlerde araç hiçbir işlem
+yapmadan çıkış kodu 2 ile durur.
+
+```bash
+DUSUK_BELLEK_ESIGI=30 bash rapor.sh --rapor
+```
+
+## Günlük ve bağımlılık denetimi
+
+Her işlem ve hata `RAPOR_DIZINI/rapor.log` dosyasına tarihle eklenir:
+
+```text
+2026-12-13T00:12:28+03:00 [BILGI] --kaydet tamamlandı
+2026-12-13T00:12:30+03:00 [HATA] Eksik program: sort (cli kipi için gerekli)
+```
+
+Seviyeler `BILGI`, `UYARI` (kayıtta düşük bellek) ve `HATA`'dır. Günlük
+yazılamazsa asıl işlem sürer ve stderr'e bir kez uyarı verilir.
+
+Araç başlarken gerekli programları bir Bash dizisi ve `for` döngüsüyle denetler.
+CLI kipi `awk`, `sort`, `head`, `date` ve `mkdir` ister, grafik oturum gerektirmez.
+Sonraki aşamalarda TUI kipi `whiptail`, GUI kipi `zenity` ve grafik oturum
+denetimini aynı fonksiyondan kullanacaktır.
 
 ## Mimari
 
 - `src/sistem.c`: `MemTotal` ve `MemAvailable` alanlarını sıradan bağımsız
   okur, birimi ve tutarlılığı denetler.
 - `rapor.sh`: CLI seçeneklerini ortak Bash fonksiyonlarına yönlendirir.
-- `lib/rapor-fonksiyonlari.sh`: ölçüm, rapor, CSV kayıt ve geçmiş iş
-  kurallarını içerir.
-- `tests/test.sh`: sabit veriyi, yüzde hesabını, kayıt/geçmiş akışını ve hatalı
-  girişleri sınar.
+- `lib/rapor-fonksiyonlari.sh`: ölçüm, rapor, CSV kayıt, geçmiş, eşik
+  denetimi, bağımlılık denetimi ve günlük iş kurallarını içerir.
+- `tests/test.sh`: sabit veriyi, yüzde hesabını, kayıt/geçmiş akışını, eşik
+  ayarını, günlüğü ve hatalı girişleri (eksik program, yazılamayan dizin dahil)
+  sınar.
 - `Makefile`: derleme, test ve temizlik komutlarını tek yerde toplar.
 
 ## Doğrulama durumu
@@ -86,6 +122,6 @@ düşük beş ölçümü gösterir. Test veya özel kullanım için kayıt dizin
 3. lib/rapor-fonksiyonlari.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
-Henüz zamanlama, kalıcı günlük veya menü yok. `--csv` yalnızca standart çıktıya
-yazar; kalıcı kayıt için `--kaydet` kullanılır. Kaynak dosya hatasında çıkış
-kodu 1, geçersiz kullanımda 2 döner.
+Henüz zamanlama veya menü yok. `--csv` yalnızca standart çıktıya
+yazar; kalıcı kayıt için `--kaydet` kullanılır. Kaynak dosya hatasında veya eksik
+programda çıkış kodu 1, geçersiz kullanımda ya da geçersiz ayarda 2 döner.

@@ -2,9 +2,10 @@
 set -eu
 gecici=$(mktemp -d)
 trap 'rm -rf -- "$gecici"' EXIT
+export RAPOR_DIZINI="$gecici/raporlar"
 export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
 [[ $(./sistem-bilgi "$MEMINFO_DOSYASI") == $'4194304\t1048576' ]]
-[[ $(bash rapor.sh --rapor) == *'75.0%' ]]
+[[ $(bash rapor.sh --rapor) == *'kullanım    75.0%'* ]]
 [[ $(bash rapor.sh --csv) == *',4194304,1048576' ]]
 echo 'Geçti: ham ölçüm, yüzde, CSV'
 
@@ -12,7 +13,7 @@ export MEMINFO_DOSYASI="$gecici/yuzde verisi"
 yuzde_bekle() {
     local toplam=$1 uygun=$2 beklenen=$3
     printf 'MemAvailable: %s kB\nMemTotal: %s kB\n' "$uygun" "$toplam" > "$MEMINFO_DOSYASI"
-    [[ $(bash rapor.sh --rapor) == *"$beklenen%" ]]
+    [[ $(bash rapor.sh --rapor) == *"kullanım    $beklenen%"* ]]
 }
 yuzde_bekle 2097152 524288 75.0
 yuzde_bekle 2097152 1572864 25.0
@@ -87,7 +88,58 @@ echo 'Geçti: yanlış birim, negatif, toplamı aşan ve sayısal olmayan değer
 printf 'MemTotal: 10 kB\n' > "$MEMINFO_DOSYASI"
 hata_bekle --rapor 1
 printf 'MemAvailable: 0 kB\n' >> "$MEMINFO_DOSYASI"
-[[ $(bash rapor.sh --rapor) == *'100.0%' ]]
+[[ $(bash rapor.sh --rapor) == *'kullanım    100.0%'* ]]
 printf 'MemTotal: 10 kB\n' >> "$MEMINFO_DOSYASI"
 hata_bekle --rapor 1
 echo 'Geçti: eksik alan, sıfır kullanılabilir bellek, tekrarlı alan'
+
+export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
+export RAPOR_DIZINI="$gecici/esik"
+[[ $(DUSUK_BELLEK_ESIGI=30 bash rapor.sh --rapor) == *'DÜŞÜK'* ]]
+[[ $(DUSUK_BELLEK_ESIGI=20 bash rapor.sh --rapor) == *'Normal (eşik %20)'* ]]
+[[ $(DUSUK_BELLEK_ESIGI=007 bash rapor.sh --rapor) == *'Normal (eşik %7)'* ]]
+[[ $(DUSUK_BELLEK_ESIGI=100 bash rapor.sh --rapor) == *'DÜŞÜK'* ]]
+for deger in abc 101 -5 12.5 1000 ' 50' '5 0'; do
+    kod=0
+    DUSUK_BELLEK_ESIGI=$deger bash rapor.sh --rapor > "$gecici/out" 2> "$gecici/err" || kod=$?
+    [[ $kod == 2 && ! -s "$gecici/out" && -s "$gecici/err" ]]
+done
+echo 'Geçti: eşik ayarı ve 0-100 denetimi'
+
+export RAPOR_DIZINI="$gecici/gunluk"
+gunluk="$RAPOR_DIZINI/rapor.log"
+: > "$gecici/akis-out"; : > "$gecici/akis-err"
+bash rapor.sh --kaydet >> "$gecici/akis-out" 2>> "$gecici/akis-err"
+[[ -s "$gecici/akis-out" && ! -s "$gecici/akis-err" ]]
+grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[^ ]+ \[BILGI\] --kaydet tamamlandı$' "$gunluk"
+kod=0
+MEMINFO_DOSYASI="$gecici/yok" bash rapor.sh --rapor >> "$gecici/akis-out" 2>> "$gecici/akis-err" || kod=$?
+[[ $kod == 1 && $(wc -l < "$gecici/akis-out") == 1 && -s "$gecici/akis-err" ]]
+grep -q '\[HATA\] --rapor başarısız (çıkış kodu 1)$' "$gunluk"
+kod=0
+DUSUK_BELLEK_ESIGI=abc bash rapor.sh --rapor 2>> "$gecici/akis-err" || kod=$?
+[[ $kod == 2 ]]
+grep -q "\[HATA\] Geçersiz DUSUK_BELLEK_ESIGI: 'abc'" "$gunluk"
+echo 'Geçti: tarihli günlük, ayrı başarı ve hata akışları'
+
+printf 'dizin değil\n' > "$gecici/dosya"
+export RAPOR_DIZINI="$gecici/dosya/raporlar"
+kod=0
+bash rapor.sh --kaydet > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 1 && ! -s "$gecici/out" ]]
+grep -q 'günlük yazılamadı' "$gecici/err"
+[[ $(bash rapor.sh --rapor 2> "$gecici/err") == *'kullanım    75.0%'* ]]
+grep -q 'günlük yazılamadı' "$gecici/err"
+echo 'Geçti: yazılamayan dizin'
+
+export RAPOR_DIZINI="$gecici/eksik"
+mkdir -p -- "$gecici/bin"
+for program in dirname date mkdir awk head; do
+    ln -s -- "$(command -v "$program")" "$gecici/bin/$program"
+done
+kod=0
+PATH="$gecici/bin" "$BASH" rapor.sh --rapor > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 1 && ! -s "$gecici/out" ]]
+grep -q 'Eksik program: sort' "$gecici/err"
+grep -q '\[HATA\] Eksik program: sort' "$RAPOR_DIZINI/rapor.log"
+echo 'Geçti: eksik program denetimi'
