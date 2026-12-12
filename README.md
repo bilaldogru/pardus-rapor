@@ -63,8 +63,9 @@ değerlerini kullanır.
 - Bash sözdizimi Git Bash ile doğrulandı.
 - Sabit örneklerde beklenen kullanım oranları `%75` ve `%25` olarak testlere
   eklendi.
-- Linux üzerinde `make test` ve gerçek Pardus doğrulaması, sanal makinenin
-  açılış sorunu çözüldükten sonra kaydedilecek.
+- Linux üzerinde `make test`, GitHub Actions Ubuntu çalıştırıcısında geçti.
+- Gerçek Pardus doğrulaması, sanal makinenin açılış sorunu çözüldükten sonra
+  ayrıca kaydedilecek.
 
 ## İlk alıştırma
 
