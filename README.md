@@ -76,12 +76,14 @@ düşük beş ölçümü gösterir. Test veya özel kullanım için kayıt dizin
 - Linux üzerinde `make test`, GitHub Actions Ubuntu çalıştırıcısında geçti.
 - Pardus 25.2 üzerinde GCC 14.2 ve GNU Make 4.4.1 ile `make test` geçti; canlı
   `--rapor`, `--csv` ve sabit örnek çıktıları doğrulandı.
+- Pardus 25 üzerinde 12 Aralık 2026'da `make clean && make test` 9 test
+  grubuyla geçti; gerçek ölçümle `--kaydet` ve `--gecmis` doğrulandı.
 
 ## İlk alıştırma
 
 1. tests/ornek.txt içinde MemFree ve MemAvailable değerlerine bak. Kullanılabilir bellek, Linux’un yeni uygulamalara takas yapmadan ayırabileceğini tahmin ettiği miktardır. MemFree yalnız boş alanı gösterir.
 2. ./sistem-bilgi tests/ornek.txt çalıştır. İki sayının sırası kaynak dosyadaki satır sırasından bağımsızdır. İlk sütun toplam, ikincisi kullanılabilir KiB değeridir.
-3. rapor.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
+3. lib/rapor-fonksiyonlari.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
 Henüz zamanlama, kalıcı günlük veya menü yok. `--csv` yalnızca standart çıktıya
