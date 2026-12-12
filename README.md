@@ -1,8 +1,26 @@
-# Pardus Sistem Raporu — ilk gün çalışma örneği
+# Pardus Sistem Raporu
 
-C programı toplam ve kullanılabilir belleği Linux’tan okur. Bash çıktıdaki iki sayıyı rapora dönüştürür. Testte dosya yolunu değiştirerek canlı belleğin dalgalanmasını devreden çıkarabilirsin.
+Pardus üzerinde çalışan, C destekli bir bellek raporlama aracıdır. C programı
+Linux'un `/proc/meminfo` dosyasından ölçümü toplar; Bash betiği ölçümü işler ve
+insan tarafından okunabilir rapor veya CSV çıktısı üretir.
 
-Pardus terminalinde, arşivden çıkardığın bu klasörde çalıştır. Derleyici eksikse önce sudo apt update ve sudo apt install build-essential git komutlarını kullan.
+Bu sorumluluk ayrımı bilinçlidir: C yalnızca güvenilir veri toplar, iş kuralları
+ve kullanıcı arayüzleri Bash tarafında kalır. İlerleyen aşamalarda CLI,
+whiptail ve Zenity kipleri aynı Bash fonksiyonlarını kullanacaktır.
+
+## Kurulum ve çalıştırma
+
+Gereksinimler: Pardus, Bash, GCC, GNU Make ve `awk`.
+
+Pardus terminalinde proje klasörüne gir. Derleyici eksikse önce şu paketleri
+kur:
+
+```bash
+sudo apt update
+sudo apt install build-essential git
+```
+
+Ardından projeyi derle ve test et:
 
 ```bash
 make
@@ -12,13 +30,41 @@ bash rapor.sh --csv
 MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
 ```
 
-Son komutun beklenen çıktısı
+`MEMINFO_DOSYASI`, canlı belleğin sürekli değişmesinden etkilenmeden sabit test
+verisi kullanmayı sağlar. Son komutun beklenen çıktısı:
 
 ```text
 Toplam bellek       4096.0 MiB
 Kullanılabilir      1024.0 MiB
 Tahmini kullanım    75.0%
 ```
+
+C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
+1024'e bölerek MiB'ye çevirir ve kullanım yüzdesini şu formülle hesaplar:
+
+```text
+100 × (toplam - kullanılabilir) / toplam
+```
+
+`--csv` çıktısı otomasyonda sayıların hassasiyetini korumak için ham KiB
+değerlerini kullanır.
+
+## Mimari
+
+- `src/sistem.c`: `MemTotal` ve `MemAvailable` alanlarını sıradan bağımsız
+  okur, birimi ve tutarlılığı denetler.
+- `rapor.sh`: ölçümü çağırır, rapor/CSV biçimine dönüştürür ve çıkış kodlarını
+  yönetir.
+- `tests/test.sh`: sabit veriyi, yüzde hesabını ve hatalı girişleri sınar.
+- `Makefile`: derleme, test ve temizlik komutlarını tek yerde toplar.
+
+## Doğrulama durumu
+
+- Bash sözdizimi Git Bash ile doğrulandı.
+- Sabit örneklerde beklenen kullanım oranları `%75` ve `%25` olarak testlere
+  eklendi.
+- Linux üzerinde `make test` ve gerçek Pardus doğrulaması, sanal makinenin
+  açılış sorunu çözüldükten sonra kaydedilecek.
 
 ## İlk alıştırma
 
@@ -27,4 +73,6 @@ Tahmini kullanım    75.0%
 3. rapor.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
-Henüz geçmiş, zamanlama, kalıcı günlük veya menü yok. --csv yalnızca standart çıktıya yazar. Kaynak dosya hatasında çıkış kodu 1, geçersiz kullanımda 2 döner. İlk doğrulama Debian 13 üzerinde yapıldı. Pardus doğrulamasını ayrıca kaydet.
+Henüz geçmiş, zamanlama, kalıcı günlük veya menü yok. `--csv` yalnızca standart
+çıktıya yazar. Kaynak dosya hatasında çıkış kodu 1, geçersiz kullanımda 2
+döner. Pardus doğrulaması ayrıca kaydedilecektir.
