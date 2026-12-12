@@ -10,7 +10,8 @@ whiptail ve Zenity kipleri aynı Bash fonksiyonlarını kullanacaktır.
 
 ## Kurulum ve çalıştırma
 
-Gereksinimler: Pardus, Bash, GCC, GNU Make ve `awk`.
+Gereksinimler: Pardus, Bash, GCC, GNU Make ve `awk`. CSV kaydı için
+`util-linux` paketindeki `flock` kullanılır.
 
 Pardus terminalinde proje klasörüne gir. Derleyici eksikse önce şu paketleri
 kur:
@@ -53,7 +54,8 @@ C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
 değerlerini kullanır.
 
 `--kaydet`, başarılı ölçümü `raporlar/bellek-YYYY-AA-GG.csv` dosyasına ekler.
-Dosya ilk kez oluşturulurken CSV başlığı yalnızca bir kez yazılır. `--gecmis`,
+CSV başlığı yalnızca bir kez yazılır. Elle başlatılan kayıt ile cron kaydı
+çakışırsa dosya kilidi yazımları sıraya alır. `--gecmis`,
 tüm günlük dosyalardaki kullanılabilir belleği sayısal olarak sıralar ve en
 düşük beş ölçümü gösterir.
 

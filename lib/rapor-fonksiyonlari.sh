@@ -110,18 +110,33 @@ csv_goster() {
     csv_satiri_yaz
 }
 
+csv_dosyaya_ekle() (
+    local hedef=$1
+    # Alt kabuk kapanınca dosya tanıtıcısı ve kilit birlikte bırakılır.
+    exec 9>> "$hedef" || return 1
+    flock -x 9 || return 1
+    if [[ ! -s "$hedef" ]]; then
+        csv_baslik_yaz >&9 || return 1
+    fi
+    csv_satiri_yaz >&9
+)
+
 olcum_kaydet() {
     # Hatalı ölçüm, dizin veya dosya oluşturmadan önce elenir.
     olcum_al || return 1
     zaman=$(date -Iseconds) || return 1
+    if ! command -v flock >/dev/null 2>&1; then
+        hata_bildir 'Eksik program: flock (ölçüm kaydı için gerekli).'
+        return 1
+    fi
 
     local tarih=${zaman%%T*}
     local hedef="$rapor_dizini/bellek-$tarih.csv"
     mkdir -p -- "$rapor_dizini" || return 1
-    if [[ ! -e "$hedef" ]]; then
-        csv_baslik_yaz > "$hedef" || return 1
+    if ! csv_dosyaya_ekle "$hedef"; then
+        hata_bildir "Ölçüm dosyasına yazılamadı: $hedef"
+        return 1
     fi
-    csv_satiri_yaz >> "$hedef" || return 1
     printf 'Kaydedildi: %s\n' "$hedef"
     gunluk_yaz BILGI "Ölçüm kaydedildi: $hedef"
     if dusuk_bellek_mi; then

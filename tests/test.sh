@@ -30,6 +30,33 @@ kayit_dosyasi=${kayit_dosyalari[0]}
 [[ $(wc -l < "$kayit_dosyasi") == 3 ]]
 echo 'Geçti: tarihli kayıt ve tek CSV başlığı'
 
+# İlk kayıt sırasında ikinci yazarı başlat. İki ölçüm de korunmalı.
+(
+    source lib/rapor-fonksiyonlari.sh
+    zaman='2026-12-13T00:00:00+03:00'
+    toplam=100
+    uygun=25
+    hedef="$gecici/eszamanli.csv"
+    (
+        csv_baslik_yaz() {
+            : > "$gecici/baslik-basladi"
+            sleep 0.3
+            printf '%s\n' 'zaman,toplam_kib,kullanilabilir_kib'
+        }
+        csv_dosyaya_ekle "$hedef"
+    ) &
+    ilk_yazar=$!
+    for (( deneme=0; deneme<100; deneme++ )); do
+        [[ -e "$gecici/baslik-basladi" ]] && break
+        sleep 0.01
+    done
+    [[ -e "$gecici/baslik-basladi" ]]
+    uygun=60 csv_dosyaya_ekle "$hedef"
+    wait "$ilk_yazar"
+    [[ $(< "$hedef") == $'zaman,toplam_kib,kullanilabilir_kib\n2026-12-13T00:00:00+03:00,100,25\n2026-12-13T00:00:00+03:00,100,60' ]]
+)
+echo 'Geçti: eşzamanlı kayıtlarda başlık ve iki ölçüm korunuyor'
+
 export MEMINFO_DOSYASI="$gecici/gecersiz olcum"
 printf 'MemTotal: 10 kB\n' > "$MEMINFO_DOSYASI"
 onceki_satir_sayisi=$(wc -l < "$kayit_dosyasi")
