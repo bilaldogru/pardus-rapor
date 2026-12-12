@@ -64,8 +64,8 @@ değerlerini kullanır.
 - Sabit örneklerde beklenen kullanım oranları `%75` ve `%25` olarak testlere
   eklendi.
 - Linux üzerinde `make test`, GitHub Actions Ubuntu çalıştırıcısında geçti.
-- Gerçek Pardus doğrulaması, sanal makinenin açılış sorunu çözüldükten sonra
-  ayrıca kaydedilecek.
+- Pardus 25.2 üzerinde GCC 14.2 ve GNU Make 4.4.1 ile `make test` geçti; canlı
+  `--rapor`, `--csv` ve sabit örnek çıktıları doğrulandı.
 
 ## İlk alıştırma
 
