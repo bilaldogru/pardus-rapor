@@ -8,6 +8,16 @@ export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
 [[ $(bash rapor.sh --csv) == *',4194304,1048576' ]]
 echo 'Geçti: ham ölçüm, yüzde, CSV'
 
+export MEMINFO_DOSYASI="$gecici/yuzde verisi"
+yuzde_bekle() {
+    local toplam=$1 uygun=$2 beklenen=$3
+    printf 'MemAvailable: %s kB\nMemTotal: %s kB\n' "$uygun" "$toplam" > "$MEMINFO_DOSYASI"
+    [[ $(bash rapor.sh --rapor) == *"$beklenen%" ]]
+}
+yuzde_bekle 2097152 524288 75.0
+yuzde_bekle 2097152 1572864 25.0
+echo 'Geçti: yüzde hesabı (%75 ve %25)'
+
 export MEMINFO_DOSYASI="$gecici/test verisi"
 hata_bekle() {
     local kod=0
