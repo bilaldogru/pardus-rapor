@@ -11,6 +11,8 @@ esik=${DUSUK_BELLEK_ESIGI:-20}   # kullanılabilir bellek yüzdesi
 # CLI, ileride eklenecek TUI ve GUI aynı iş kurallarını buradan kullanacak.
 # shellcheck source=lib/rapor-fonksiyonlari.sh
 source "$betik_dizini/lib/rapor-fonksiyonlari.sh" || exit 1
+# shellcheck source=lib/cron-fonksiyonlari.sh
+source "$betik_dizini/lib/cron-fonksiyonlari.sh" || exit 1
 
 esik_dogrula || exit 2
 bagimliliklari_denetle cli || exit 1
@@ -24,6 +26,7 @@ case "$1" in
     --csv) csv_goster ;;
     --kaydet) olcum_kaydet ;;
     --gecmis) gecmis_goster ;;
+    --cron-ekle|--cron-durum|--cron-kaldir) cron_yonet "$1" ;;
     --yardim) yardim; exit 0 ;;
     *)
         hata_bildir "Geçersiz seçenek: $1"

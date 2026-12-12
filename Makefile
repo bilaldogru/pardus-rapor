@@ -7,6 +7,7 @@ sistem-bilgi: src/sistem.c
 .PHONY: test clean
 test: sistem-bilgi
 	bash tests/test.sh
+	bash tests/cron-test.sh
 
 clean:
 	rm -f sistem-bilgi

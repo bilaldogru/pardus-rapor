@@ -2,7 +2,8 @@
 
 yardim() {
     printf '%s\n' \
-        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --yardim'
+        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --yardim' \
+        'Zamanlama: --cron-ekle | --cron-durum | --cron-kaldir'
 }
 
 gunluk_yaz() {

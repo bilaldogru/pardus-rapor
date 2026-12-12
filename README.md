@@ -94,6 +94,10 @@ denetimini aynı fonksiyondan kullanacaktır.
 
 ## Mimari
 
+Zamanlama işlemleri `lib/cron-fonksiyonlari.sh` dosyasındadır. Kullanıcının
+crontab tablosunda yalnız `# pardus-rapor:yonetilen` ile işaretlenen etkin
+görevler yönetilir.
+
 - `src/sistem.c`: `MemTotal` ve `MemAvailable` alanlarını sıradan bağımsız
   okur, birimi ve tutarlılığı denetler.
 - `rapor.sh`: CLI seçeneklerini ortak Bash fonksiyonlarına yönlendirir.
@@ -122,6 +126,24 @@ denetimini aynı fonksiyondan kullanacaktır.
 3. lib/rapor-fonksiyonlari.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
-Henüz zamanlama veya menü yok. `--csv` yalnızca standart çıktıya
+Henüz menü yok. `--csv` yalnızca standart çıktıya
 yazar; kalıcı kayıt için `--kaydet` kullanılır. Kaynak dosya hatasında veya eksik
 programda çıkış kodu 1, geçersiz kullanımda ya da geçersiz ayarda 2 döner.
+
+## Cron ile zamanlama
+
+Pardus'ta `cron` paketi ve çalışan `cron` servisi gerekir. Komutları kendi
+kullanıcınla çalıştır:
+
+```bash
+bash rapor.sh --cron-ekle
+bash rapor.sh --cron-durum
+bash rapor.sh --cron-kaldir
+```
+
+Görev varsayılan olarak saat başında `--kaydet` çalıştırır. `RAPOR_CRON_DAKIKA`
+ile 1–60 arasında bir dakika adımı seçilebilir. Örneğin bir dakikalık doğrulama
+için `RAPOR_CRON_DAKIKA=1 bash rapor.sh --cron-ekle` kullan. Ölçüm ve günlük
+dosyalarını `raporlar/` altında kontrol ettikten sonra deneme görevini kaldır.
+Cron, mutlak proje yolunu ve `rapor.sh` varsayılan ayarlarını kullanır. Terminale
+özel ortam değişkenleri cron oturumuna taşınmaz.
