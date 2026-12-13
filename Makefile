@@ -8,6 +8,7 @@ sistem-bilgi: src/sistem.c
 test: sistem-bilgi
 	bash tests/test.sh
 	bash tests/cron-test.sh
+	bash tests/tui-test.sh
 
 clean:
 	rm -f sistem-bilgi

@@ -6,7 +6,8 @@ insan tarafından okunabilir rapor veya CSV çıktısı üretir.
 
 Bu sorumluluk ayrımı bilinçlidir: C yalnızca güvenilir veri toplar, iş kuralları
 ve kullanıcı arayüzleri Bash tarafında kalır. İlerleyen aşamalarda CLI,
-whiptail ve Zenity kipleri aynı Bash fonksiyonlarını kullanacaktır.
+whiptail kipleri aynı Bash fonksiyonlarını kullanır. Zenity arayüzü de bu
+fonksiyonlara bağlanacaktır.
 
 ## Kurulum ve çalıştırma
 
@@ -92,8 +93,19 @@ yazılamazsa asıl işlem sürer ve stderr'e bir kez uyarı verilir.
 
 Araç başlarken gerekli programları bir Bash dizisi ve `for` döngüsüyle denetler.
 CLI kipi `awk`, `sort`, `date` ve `mkdir` kullanır. Grafik oturum gerektirmez.
-Sonraki aşamalarda TUI kipi `whiptail`, GUI kipi `zenity` ve grafik oturum
-denetimini aynı fonksiyondan kullanacaktır.
+TUI kipi ayrıca `whiptail` gerektirir. CLI ve cron komutları menü paketi
+olmadan kullanılabilir.
+
+## Terminal menüsü
+
+Pardus'ta gerekirse `sudo apt install whiptail` ile menü paketini kur.
+Etkileşimli bir uçbirimde `bash rapor.sh --tui` komutunu çalıştır.
+Ok tuşlarıyla seç, Enter ile aç. Zamanlama alt menüsünde Esc veya Geri ana
+menüye döner. Ana menüde Esc veya Çıkış programı kapatır. Görev ekleme ve
+kaldırma onay ister.
+
+CLI ve menüyü aynı ölçümle karşılaştırmak için `MEMINFO_DOSYASI=tests/ornek.txt`
+ayarıyla başlat. Bellek raporunda beklenen kullanım oranı %75,0'dır.
 
 ## Mimari
 
@@ -124,6 +136,12 @@ görevler yönetilir.
 - Pardus 25.2 üzerinde `make clean && make test` ile eşzamanlı CSV yazımı,
   geçersiz eşikte yardım ve cron yönetimi doğrulandı. Cron yönetim testleri
   gerçek kullanıcı tablosu yerine geçici bir test tablosu kullanır.
+- 14 Aralık 2026'da Pardus 25.2 üzerinde `make test` geçti. Gerçek whiptail
+  menüsü ve CLI aynı sabit örnekte %75 kullanım gösterdi. Hayır ile cron
+  ekleme iptal edildi ve Esc ile menülerden çıkıldı.
+- Aynı oturumda gerçek cron servisi bir dakikalık zamanlamayla CSV ölçümü ve
+  günlük kaydı üretti. İkinci eklemede tek görev kaldı. Deneme görevi
+  kaldırıldı ve crontab başlangıç durumuna döndü.
 
 ## İlk alıştırma
 
@@ -132,7 +150,7 @@ görevler yönetilir.
 3. lib/rapor-fonksiyonlari.sh içindeki olcum_al ve rapor_goster fonksiyonlarını incele. 1024’e bölme MiB dönüşümü yapar. CSV ham değerleri korur.
 4. Kendi test dosyanı oluştur ve MEMINFO_DOSYASI ile yolunu ver. Test dosyasını kopyalayarak değiştir. make test özgün örneği kullanır.
 
-Henüz menü yok. `--csv` yalnızca standart çıktıya
+`--csv` yalnızca standart çıktıya
 yazar; kalıcı kayıt için `--kaydet` kullanılır. Kaynak dosya hatasında veya eksik
 programda çıkış kodu 1, geçersiz kullanımda ya da geçersiz ayarda 2 döner.
 

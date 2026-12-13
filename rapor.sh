@@ -8,7 +8,7 @@ rapor_dizini=${RAPOR_DIZINI:-"$betik_dizini/raporlar"}
 gunluk_dosyasi="$rapor_dizini/rapor.log"
 esik=${DUSUK_BELLEK_ESIGI:-20}   # kullanılabilir bellek yüzdesi
 
-# CLI, ileride eklenecek TUI ve GUI aynı iş kurallarını buradan kullanacak.
+# CLI ve menüler aynı iş kurallarını çağırır.
 # shellcheck source=lib/rapor-fonksiyonlari.sh
 source "$betik_dizini/lib/rapor-fonksiyonlari.sh" || exit 1
 # shellcheck source=lib/cron-fonksiyonlari.sh
@@ -20,27 +20,17 @@ if (( $# != 1 )); then
 fi
 case "$1" in
     --yardim) yardim; exit 0 ;;
-    --rapor|--csv|--kaydet) esik_dogrula || exit 2 ;;
+    --tui)
+        bagimliliklari_denetle tui || exit 1
+        if [[ ! -t 0 || ! -t 2 ]]; then
+            hata_bildir 'Terminal menüsünü etkileşimli bir uçbirimde aç.'
+            exit 1
+        fi
+        source "$betik_dizini/lib/tui-fonksiyonlari.sh" || exit 1
+        tui_ac
+        exit $?
+        ;;
 esac
 bagimliliklari_denetle cli || exit 1
 
-case "$1" in
-    --rapor) olcum_al && rapor_goster ;;
-    --csv) csv_goster ;;
-    --kaydet) olcum_kaydet ;;
-    --gecmis) gecmis_goster ;;
-    --cron-ekle|--cron-durum|--cron-kaldir) cron_yonet "$1" ;;
-    *)
-        hata_bildir "Geçersiz seçenek: $1"
-        yardim >&2
-        exit 2
-        ;;
-esac
-kod=$?
-
-if (( kod == 0 )); then
-    gunluk_yaz BILGI "$1 tamamlandı"
-else
-    gunluk_yaz HATA "$1 başarısız (çıkış kodu $kod)"
-fi
-exit "$kod"
+rapor_islemi "$1"

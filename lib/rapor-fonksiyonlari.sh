@@ -2,7 +2,7 @@
 
 yardim() {
     printf '%s\n' \
-        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --yardim' \
+        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --tui | --yardim' \
         'Zamanlama: --cron-ekle | --cron-durum | --cron-kaldir'
 }
 
@@ -173,4 +173,29 @@ gecmis_goster() {
 
     csv_baslik_yaz
     printf '%s\n' "$sonuc"
+}
+
+rapor_islemi() {
+    local secenek=$1 kod=0
+    case "$secenek" in
+        --rapor|--csv|--kaydet) esik_dogrula || return 2 ;;
+    esac
+    case "$secenek" in
+        --rapor) olcum_al && rapor_goster || kod=$? ;;
+        --csv) csv_goster || kod=$? ;;
+        --kaydet) olcum_kaydet || kod=$? ;;
+        --gecmis) gecmis_goster || kod=$? ;;
+        --cron-ekle|--cron-durum|--cron-kaldir) cron_yonet "$secenek" || kod=$? ;;
+        *)
+            hata_bildir "Geçersiz seçenek: $secenek"
+            yardim >&2
+            return 2
+            ;;
+    esac
+    if (( kod == 0 )); then
+        gunluk_yaz BILGI "$secenek tamamlandı"
+    else
+        gunluk_yaz HATA "$secenek başarısız (çıkış kodu $kod)"
+    fi
+    return "$kod"
 }
