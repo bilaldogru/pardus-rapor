@@ -123,6 +123,21 @@ görevler yönetilir.
   sınar.
 - `Makefile`: derleme, test ve temizlik komutlarını tek yerde toplar.
 
+## Ödev gereksinimleri
+
+| No | Gereksinim | Durum ve kod |
+|---|---|---|
+| 1 | Üç kip | CLI ve whiptail ortak işlem fonksiyonunu kullanır. Zenity bekliyor. [Kip seçimi](rapor.sh#L21), [ortak işlemler](lib/rapor-fonksiyonlari.sh#L178) |
+| 2 | Cron zamanlaması | Görev ekleme, durum ve kaldırma çalışır. [Cron yönetimi](lib/cron-fonksiyonlari.sh#L27) |
+| 3 | Günlük | İşlem ve hatalar zaman damgasıyla yazılır. [Günlük işlevi](lib/rapor-fonksiyonlari.sh#L9) |
+| 4 | En az üç fonksiyon | [Yardım](lib/rapor-fonksiyonlari.sh#L3), [ölçüm alma](lib/rapor-fonksiyonlari.sh#L65), [rapor gösterme](lib/rapor-fonksiyonlari.sh#L84) |
+| 5 | Koşul ve döngü | Bağımlılık denetiminde `case`, `for` ve `if` kullanılır. [Bağımlılık denetimi](lib/rapor-fonksiyonlari.sh#L41) |
+| 6 | Bash dizisi | Kipin ihtiyaç duyduğu komutlar bir dizide tutulur. [Program listesi](lib/rapor-fonksiyonlari.sh#L44) |
+| 7 | Üç komutlu pipe | En düşük beş ölçüm `awk \| sort \| awk` ile seçilir. [Geçmiş sıralaması](lib/rapor-fonksiyonlari.sh#L159) |
+| 8 | Düzenli ifade | Bellek eşiğinin biçimi düzenli ifadeyle denetlenir. [Eşik denetimi](lib/rapor-fonksiyonlari.sh#L32) |
+| 9 | Ayarlar | Ölçüm kaynağı, kayıt dizini ve eşik ortam değişkenlerinden okunur. [Ayarların okunması](rapor.sh#L6) |
+| 10 | Hata kontrolü | Hatalar uçbirime ve günlüğe yazılır, işlem çıkış kodu korunur. [Hata bildirimi](lib/rapor-fonksiyonlari.sh#L26), [çıkış kodu](lib/rapor-fonksiyonlari.sh#L178) |
+
 ## Doğrulama durumu
 
 - Bash sözdizimi Git Bash ile doğrulandı.
