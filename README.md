@@ -172,6 +172,10 @@ görevler yönetilir.
 - Aynı oturumda gerçek cron servisi bir dakikalık zamanlamayla CSV ölçümü ve
   günlük kaydı üretti. İkinci eklemede tek görev kaldı. Deneme görevi
   kaldırıldı ve crontab başlangıç durumuna döndü.
+- Debian 13 üzerinde `make CC=tcc test` ile 23 test grubu geçti.
+  `tests/gui-test.sh` Zenity ve crontab komutlarını taklit ederek rapor
+  eşitliğini, iptal ve onay akışlarını ve hata iletilerini denetler.
+  Bu test sırasında grafik pencere açılmaz.
 
 ## İlk alıştırma
 
