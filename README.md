@@ -5,9 +5,8 @@ Linux'un `/proc/meminfo` dosyasından ölçümü toplar; Bash betiği ölçümü
 insan tarafından okunabilir rapor veya CSV çıktısı üretir.
 
 Bu sorumluluk ayrımı bilinçlidir: C yalnızca güvenilir veri toplar, iş kuralları
-ve kullanıcı arayüzleri Bash tarafında kalır. İlerleyen aşamalarda CLI,
-whiptail kipleri aynı Bash fonksiyonlarını kullanır. Zenity arayüzü de bu
-fonksiyonlara bağlanacaktır.
+ve kullanıcı arayüzleri Bash tarafında kalır. CLI, whiptail ve Zenity
+seçilen işlemi aynı `rapor_islemi` fonksiyonuna iletir.
 
 ## Kurulum ve çalıştırma
 
@@ -107,6 +106,22 @@ kaldırma onay ister.
 CLI ve menüyü aynı ölçümle karşılaştırmak için `MEMINFO_DOSYASI=tests/ornek.txt`
 ayarıyla başlat. Bellek raporunda beklenen kullanım oranı %75,0'dır.
 
+## Grafik menü
+
+Pardus masaüstünde gerekirse `sudo apt install zenity` ile Zenity'yi kur.
+Proje klasöründe `bash rapor.sh --gui` çalıştır. Bir satır seçip **Aç**
+düğmesine bas. Ölçümü kaydetmek, görev eklemek ve kaldırmak için onay
+gerekir. **Hayır** menüye döner. **Çıkış** menüyü kapatır.
+
+Üç kipte aynı ölçümü karşılaştırmak için derlemeden sonra şunları çalıştır.
+İki menüde de **Bellek raporu** seçeneğini aç.
+
+```bash
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --tui
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --gui
+```
+
 ## Mimari
 
 Zamanlama işlemleri `lib/cron-fonksiyonlari.sh` dosyasındadır. Kullanıcının
@@ -127,7 +142,7 @@ görevler yönetilir.
 
 | No | Gereksinim | Durum ve kod |
 |---|---|---|
-| 1 | Üç kip | CLI ve whiptail ortak işlem fonksiyonunu kullanır. Zenity bekliyor. [Kip seçimi](rapor.sh#L21), [ortak işlemler](lib/rapor-fonksiyonlari.sh#L178) |
+| 1 | Üç kip | [CLI](rapor.sh#L21), [whiptail](lib/tui-fonksiyonlari.sh#L3) ve [Zenity](lib/gui-fonksiyonlari.sh#L3) aynı [işlem fonksiyonunu](lib/rapor-fonksiyonlari.sh#L178) kullanır. |
 | 2 | Cron zamanlaması | Görev ekleme, durum ve kaldırma çalışır. [Cron yönetimi](lib/cron-fonksiyonlari.sh#L27) |
 | 3 | Günlük | İşlem ve hatalar zaman damgasıyla yazılır. [Günlük işlevi](lib/rapor-fonksiyonlari.sh#L9) |
 | 4 | En az üç fonksiyon | [Yardım](lib/rapor-fonksiyonlari.sh#L3), [ölçüm alma](lib/rapor-fonksiyonlari.sh#L65), [rapor gösterme](lib/rapor-fonksiyonlari.sh#L84) |

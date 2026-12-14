@@ -20,6 +20,12 @@ if (( $# != 1 )); then
 fi
 case "$1" in
     --yardim) yardim; exit 0 ;;
+    --gui)
+        bagimliliklari_denetle gui || exit 1
+        source "$betik_dizini/lib/gui-fonksiyonlari.sh" || exit 1
+        gui_ac
+        exit $?
+        ;;
     --tui)
         bagimliliklari_denetle tui || exit 1
         if [[ ! -t 0 || ! -t 2 ]]; then

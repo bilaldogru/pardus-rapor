@@ -2,7 +2,7 @@
 
 yardim() {
     printf '%s\n' \
-        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --tui | --yardim' \
+        'Kullanım: ./rapor.sh --rapor | --csv | --kaydet | --gecmis | --tui | --gui | --yardim' \
         'Zamanlama: --cron-ekle | --cron-durum | --cron-kaldir'
 }
 
