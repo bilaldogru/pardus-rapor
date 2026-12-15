@@ -158,9 +158,14 @@ MEMINFO_DOSYASI="$gecici/yok" bash rapor.sh --rapor >> "$gecici/akis-out" 2>> "$
 [[ $kod == 1 && $(wc -l < "$gecici/akis-out") == 1 && -s "$gecici/akis-err" ]]
 grep -q '\[HATA\] --rapor başarısız (çıkış kodu 1)$' "$gunluk"
 kod=0
-DUSUK_BELLEK_ESIGI=abc bash rapor.sh --rapor 2>> "$gecici/akis-err" || kod=$?
-[[ $kod == 2 ]]
-grep -q "\[HATA\] Geçersiz DUSUK_BELLEK_ESIGI: 'abc'" "$gunluk"
+DUSUK_BELLEK_ESIGI=abc bash rapor.sh --rapor > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 2 && ! -s "$gecici/out" ]]
+[[ $(wc -l < "$gecici/err") == 1 ]]
+grep -q "^Geçersiz DUSUK_BELLEK_ESIGI: 'abc'" "$gecici/err"
+[[ $(grep -Ec '^[0-9-]+T[^ ]+ \[HATA\] Geçersiz DUSUK_BELLEK_ESIGI:' "$gunluk") == 1 ]]
+[[ $(tail -n 1 "$gunluk") == *"[HATA] $(< "$gecici/err")" ]]
+grep -q '\[BILGI\] --kaydet tamamlandı$' "$gunluk"
+grep -q '\[HATA\] --rapor başarısız (çıkış kodu 1)$' "$gunluk"
 echo 'Geçti: tarihli günlük, ayrı başarı ve hata akışları'
 
 printf 'dizin değil\n' > "$gecici/dosya"
@@ -177,6 +182,11 @@ export RAPOR_DIZINI="$gecici/gunluk-engelli"
 mkdir -p -- "$RAPOR_DIZINI/rapor.log"
 [[ $(bash rapor.sh --rapor 2> "$gecici/err") == *'kullanım    75.0%'* ]]
 [[ $(< "$gecici/err") == "Uyarı: günlük yazılamadı: $RAPOR_DIZINI/rapor.log" ]]
+kod=0
+DUSUK_BELLEK_ESIGI=abc bash rapor.sh --rapor > "$gecici/out" 2> "$gecici/err" || kod=$?
+[[ $kod == 2 && ! -s "$gecici/out" && $(wc -l < "$gecici/err") == 2 ]]
+grep -q "^Geçersiz DUSUK_BELLEK_ESIGI: 'abc'" "$gecici/err"
+grep -Fxq "Uyarı: günlük yazılamadı: $RAPOR_DIZINI/rapor.log" "$gecici/err"
 echo 'Geçti: günlük dosyası açılamadığında yalnız araç uyarıyor'
 
 export RAPOR_DIZINI="$gecici/eksik"

@@ -7,14 +7,17 @@ yardim() {
 }
 
 gunluk_yaz() {
-    # Kullanım: gunluk_yaz SEVIYE "mesaj". Her satır tarihle başlar ve >> ile eklenir.
     local seviye=$1 mesaj=$2 zaman_damgasi
     zaman_damgasi=$(date -Iseconds 2>/dev/null) || zaman_damgasi='tarih-alinamadi'
-    if mkdir -p -- "$rapor_dizini" 2>/dev/null &&
-        printf '%s [%s] %s\n' "$zaman_damgasi" "$seviye" "$mesaj" \
-            2>/dev/null >> "$gunluk_dosyasi"; then
-        return 0
-    fi
+    local satir="$zaman_damgasi [$seviye] $mesaj"
+    if mkdir -p -- "$rapor_dizini"; then
+        if [[ $seviye == HATA ]]; then
+            # Yalnızca bu bloğun hata akışını günlüğe ekle.
+            { printf '%s\n' "$satir" >&2; } 2>> "$gunluk_dosyasi" && return 0
+        else
+            printf '%s\n' "$satir" >> "$gunluk_dosyasi" && return 0
+        fi
+    fi 2>/dev/null
     # Günlük yazılamasa da asıl işlem sürsün; uyarı yalnızca bir kez gösterilir.
     if [[ -z ${gunluk_uyarisi_verildi:-} ]]; then
         printf 'Uyarı: günlük yazılamadı: %s\n' "$gunluk_dosyasi" >&2

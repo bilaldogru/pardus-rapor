@@ -116,8 +116,11 @@ Her işlem ve hata `RAPOR_DIZINI/rapor.log` dosyasına tarihle eklenir:
 2026-12-13T00:12:30+03:00 [HATA] Eksik program: sort (cli kipi için gerekli)
 ```
 
-Seviyeler `BILGI`, `UYARI` (kayıtta düşük bellek) ve `HATA`'dır. Günlük
-yazılamazsa asıl işlem sürer ve stderr'e bir kez uyarı verilir.
+`gunluk_yaz` bilgi ve düşük bellek uyarılarını `>>` ile dosyaya ekler.
+`HATA` satırlarında `>&2` tarihli mesajı hata akışına gönderir. `2>>`
+yalnızca bu bloğun hata akışını aynı dosyanın sonuna ekler. Böylece
+`hata_bildir` tarafından kullanıcıya gösterilen mesaj görünür kalır.
+Günlük yazılamazsa asıl işlemin çıkış kodu korunur ve bir uyarı verilir.
 
 Komut satırında standart çıktıyı ve hata mesajlarını ayrı dosyalarda da
 biriktirebilirsin. Aşağıdaki komutta `>>` raporu, `2>>` hata akışını
@@ -186,18 +189,23 @@ verilen satır numaraları [lib/rapor-fonksiyonlari.sh](lib/rapor-fonksiyonlari.
 
 | No | Özellik | Uygulama | Dosya ve satır |
 |---|---|---|---|
-| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:30](lib/gui-fonksiyonlari.sh#L30), [178](lib/rapor-fonksiyonlari.sh#L178) |
+| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:30](lib/gui-fonksiyonlari.sh#L30), [181](lib/rapor-fonksiyonlari.sh#L181) |
 | 2 | Cron | Görev ekleme, durum sorgulama ve kaldırma | [lib/cron-fonksiyonlari.sh:27](lib/cron-fonksiyonlari.sh#L27) |
-| 3 | Günlük | Tarihli günlük ve hata bildirimi. Çıktı ve hata akışları testte ayrı dosyalara eklenir. | [9](lib/rapor-fonksiyonlari.sh#L9), [26](lib/rapor-fonksiyonlari.sh#L26), [tests/test.sh:157](tests/test.sh#L157) |
-| 4 | Fonksiyonlar | Yardım, ölçüm alma ve rapor gösterme | [3](lib/rapor-fonksiyonlari.sh#L3), [65](lib/rapor-fonksiyonlari.sh#L65), [84](lib/rapor-fonksiyonlari.sh#L84) |
-| 5 | Koşul ve döngü | Bağımlılık denetiminde `case`, `for` ve `if` | [41](lib/rapor-fonksiyonlari.sh#L41) |
-| 6 | Bash dizisi | Gerekli programların listesi | [44](lib/rapor-fonksiyonlari.sh#L44) |
-| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [160–164](lib/rapor-fonksiyonlari.sh#L160-L164) |
-| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [161](lib/rapor-fonksiyonlari.sh#L161) |
+| 3 | Günlük | Tarihli hatalar `2>>` ile, bilgi ve uyarılar `>>` ile aynı günlüğe eklenir. | [16](lib/rapor-fonksiyonlari.sh#L16), [18](lib/rapor-fonksiyonlari.sh#L18), [29](lib/rapor-fonksiyonlari.sh#L29) |
+| 4 | Fonksiyonlar | Yardım, ölçüm alma ve rapor gösterme | [3](lib/rapor-fonksiyonlari.sh#L3), [68](lib/rapor-fonksiyonlari.sh#L68), [87](lib/rapor-fonksiyonlari.sh#L87) |
+| 5 | Koşul ve döngü | Bağımlılık denetiminde `case`, `for` ve `if` | [44](lib/rapor-fonksiyonlari.sh#L44) |
+| 6 | Bash dizisi | Gerekli programların listesi | [47](lib/rapor-fonksiyonlari.sh#L47) |
+| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [163–167](lib/rapor-fonksiyonlari.sh#L163-L167) |
+| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [164](lib/rapor-fonksiyonlari.sh#L164) |
 | 9 | Ayarlar | Ölçüm kaynağı, dizin, eşik ve cron adımı ortamdan okunur. | [rapor.sh:6](rapor.sh#L6), [lib/cron-fonksiyonlari.sh:7](lib/cron-fonksiyonlari.sh#L7) |
-| 10 | Hata kontrolü | Geçersiz eşik, eksik program, yazılamayan dosya ve çıkış kodları | [32](lib/rapor-fonksiyonlari.sh#L32), [41](lib/rapor-fonksiyonlari.sh#L41), [124](lib/rapor-fonksiyonlari.sh#L124), [178](lib/rapor-fonksiyonlari.sh#L178) |
+| 10 | Hata kontrolü | Geçersiz eşik, eksik program, yazılamayan dosya ve çıkış kodları | [35](lib/rapor-fonksiyonlari.sh#L35), [44](lib/rapor-fonksiyonlari.sh#L44), [127](lib/rapor-fonksiyonlari.sh#L127), [181](lib/rapor-fonksiyonlari.sh#L181) |
 
 ## Doğrulama durumu
+
+- 16 Aralık 2026'da Pardus üzerinde günlük yönlendirmesi güncellendikten
+  sonra `make test` ile 23 test grubu geçti. Geçersiz eşik denemesinde
+  çıkış kodu 2 oldu. Önceki `BILGI` ve `UYARI` satırları korundu ve
+  günlüğe bir `HATA` satırı eklendi.
 
 - Bash sözdizimi Git Bash ile doğrulandı.
 - Sabit örneklerde beklenen kullanım oranları `%75` ve `%25` olarak testlere
