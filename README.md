@@ -176,6 +176,15 @@ görevler yönetilir.
   `tests/gui-test.sh` Zenity ve crontab komutlarını taklit ederek rapor
   eşitliğini, iptal ve onay akışlarını ve hata iletilerini denetler.
   Bu test sırasında grafik pencere açılmaz.
+- 16 Aralık 2026'da Pardus 25 üzerinde `0b6aa01` sürümü Git paketinden
+  (`git bundle`) boş bir klasöre klonlandı. GCC 14.2.0 ile
+  `make clean && make && make test` çalıştırıldı ve 23 test grubu geçti.
+  CLI, whiptail ve Zenity 4.1.90 aynı örnekte 4096 MiB toplam bellek,
+  1024 MiB kullanılabilir bellek ve %75 kullanım gösterdi.
+- Zenity'de ölçüm kaydı, görev ekleme ve kaldırma onayları Esc ile
+  iptal edildi. CSV oluşmadı ve öncesiyle karşılaştırılan `crontab -l`
+  çıktısı değişmedi. Kayıt onaylandığında CSV'ye başlık ve tek ölçüm
+  yazıldı. Aynı ölçüm **Geçmişi göster** penceresinde görüntülendi.
 
 ## İlk alıştırma
 
