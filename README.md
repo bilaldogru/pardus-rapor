@@ -44,6 +44,11 @@ MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
 Son komut, `MEMINFO_DOSYASI` ile sabit örneği okur. Toplam bellek 4096 MiB,
 kullanılabilir bellek 1024 MiB. Kalan 3072 MiB toplamın %75'idir.
 
+CLI, whiptail ve Zenity raporlarında çubuğun her bölmesi 5 yüzde puanını
+temsil eder. %75 kullanımda 20 bölmenin 15'i doludur. Çubuk en yakın
+bölmeye yuvarlanır. Sayısal yüzde bir ondalık basamakla gösterilir.
+CSV kayıtlarında çubuk yer almaz.
+
 ![Pardus komut satırında örnek ölçüm ve yüzde 75 kullanım](docs/ekranlar/cli.png)
 
 C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
@@ -189,18 +194,23 @@ verilen satır numaraları [lib/rapor-fonksiyonlari.sh](lib/rapor-fonksiyonlari.
 
 | No | Özellik | Uygulama | Dosya ve satır |
 |---|---|---|---|
-| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:30](lib/gui-fonksiyonlari.sh#L30), [181](lib/rapor-fonksiyonlari.sh#L181) |
+| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:30](lib/gui-fonksiyonlari.sh#L30), [187](lib/rapor-fonksiyonlari.sh#L187) |
 | 2 | Cron | Görev ekleme, durum sorgulama ve kaldırma | [lib/cron-fonksiyonlari.sh:27](lib/cron-fonksiyonlari.sh#L27) |
 | 3 | Günlük | Tarihli hatalar `2>>` ile, bilgi ve uyarılar `>>` ile aynı günlüğe eklenir. | [16](lib/rapor-fonksiyonlari.sh#L16), [18](lib/rapor-fonksiyonlari.sh#L18), [29](lib/rapor-fonksiyonlari.sh#L29) |
 | 4 | Fonksiyonlar | Yardım, ölçüm alma ve rapor gösterme | [3](lib/rapor-fonksiyonlari.sh#L3), [68](lib/rapor-fonksiyonlari.sh#L68), [87](lib/rapor-fonksiyonlari.sh#L87) |
 | 5 | Koşul ve döngü | Bağımlılık denetiminde `case`, `for` ve `if` | [44](lib/rapor-fonksiyonlari.sh#L44) |
 | 6 | Bash dizisi | Gerekli programların listesi | [47](lib/rapor-fonksiyonlari.sh#L47) |
-| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [163–167](lib/rapor-fonksiyonlari.sh#L163-L167) |
-| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [164](lib/rapor-fonksiyonlari.sh#L164) |
+| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [169–173](lib/rapor-fonksiyonlari.sh#L169-L173) |
+| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [170](lib/rapor-fonksiyonlari.sh#L170) |
 | 9 | Ayarlar | Ölçüm kaynağı, dizin, eşik ve cron adımı ortamdan okunur. | [rapor.sh:6](rapor.sh#L6), [lib/cron-fonksiyonlari.sh:7](lib/cron-fonksiyonlari.sh#L7) |
-| 10 | Hata kontrolü | Geçersiz eşik, eksik program, yazılamayan dosya ve çıkış kodları | [35](lib/rapor-fonksiyonlari.sh#L35), [44](lib/rapor-fonksiyonlari.sh#L44), [127](lib/rapor-fonksiyonlari.sh#L127), [181](lib/rapor-fonksiyonlari.sh#L181) |
+| 10 | Hata kontrolü | Geçersiz eşik, eksik program, yazılamayan dosya ve çıkış kodları | [35](lib/rapor-fonksiyonlari.sh#L35), [44](lib/rapor-fonksiyonlari.sh#L44), [133](lib/rapor-fonksiyonlari.sh#L133), [187](lib/rapor-fonksiyonlari.sh#L187) |
 
 ## Doğrulama durumu
+
+- 18 Aralık 2026'da Pardus'ta `make test` ile 23 test grubu geçti.
+  Bellek çubuğu için boş ve tam dolu durumlar ile %2,4 ve %2,5 arasındaki
+  yuvarlama sınırı test edildi. Sabit örnekte CLI, whiptail ve Zenity
+  ekranlarında %75 kullanım ve 15 dolu bölme görüldü.
 
 - 16 Aralık 2026'da Pardus üzerinde günlük yönlendirmesi güncellendikten
   sonra `make test` ile 23 test grubu geçti. Geçersiz eşik denemesinde

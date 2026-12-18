@@ -89,7 +89,13 @@ rapor_goster() {
     LC_ALL=C awk -v t="$toplam" -v u="$uygun" 'BEGIN {
         printf "Toplam bellek       %.1f MiB\n", t / 1024
         printf "Kullanılabilir      %.1f MiB\n", u / 1024
-        printf "Tahmini kullanım    %.1f%%\n", 100 * (t-u) / t
+        yuzde = 100 * (t-u) / t
+        # Her bölme 5 yüzde puanı gösterir. En yakın bölmeye yuvarla.
+        dolu = int(yuzde / 5 + 0.5)
+        printf "Tahmini kullanım    %.1f%%  ", yuzde
+        for (i = 1; i <= 20; i++)
+            printf "%s", (i <= dolu ? "█" : "░")
+        printf "\n"
     }'
     if dusuk_bellek_mi; then
         printf 'Bellek durumu       DÜŞÜK (kullanılabilir < %%%s)\n' "$esik"

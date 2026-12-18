@@ -11,13 +11,18 @@ echo 'Geçti: ham ölçüm, yüzde, CSV'
 
 export MEMINFO_DOSYASI="$gecici/yuzde verisi"
 yuzde_bekle() {
-    local toplam=$1 uygun=$2 beklenen=$3
+    local toplam=$1 uygun=$2 beklenen=$3 cubuk=$4 rapor
     printf 'MemAvailable: %s kB\nMemTotal: %s kB\n' "$uygun" "$toplam" > "$MEMINFO_DOSYASI"
-    [[ $(bash rapor.sh --rapor) == *"kullanım    $beklenen%"* ]]
+    rapor=$(bash rapor.sh --rapor)
+    grep -Fxq "Tahmini kullanım    $beklenen%  $cubuk" <<< "$rapor"
 }
-yuzde_bekle 2097152 524288 75.0
-yuzde_bekle 2097152 1572864 25.0
-echo 'Geçti: yüzde hesabı (%75 ve %25)'
+yuzde_bekle 2097152 524288 75.0 '███████████████░░░░░'
+yuzde_bekle 2097152 1572864 25.0 '█████░░░░░░░░░░░░░░░'
+yuzde_bekle 1000 1000 0.0 '░░░░░░░░░░░░░░░░░░░░'
+yuzde_bekle 1000 0 100.0 '████████████████████'
+yuzde_bekle 1000 976 2.4 '░░░░░░░░░░░░░░░░░░░░'
+yuzde_bekle 1000 975 2.5 '█░░░░░░░░░░░░░░░░░░░'
+echo 'Geçti: kullanım yüzdesi, bellek çubuğu ve yuvarlama sınırları'
 
 export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
 export RAPOR_DIZINI="$gecici/raporlar"
