@@ -1,5 +1,7 @@
 # Pardus Sistem Raporu
 
+**[Tanıtım videosunu YouTube’da izle (4:25)](https://youtu.be/xXGEQTv03cE)**
+
 [Üç arayüzde örnek kullanım](#demo) · [Kurulum](#kurulum) · [Test sonuçları](#testler)
 
 **Kullanılabilir bellek ne zaman en düşük seviyedeydi?** Pardus Sistem Raporu
