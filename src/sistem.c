@@ -43,7 +43,10 @@ int main(int argc, char **argv)
     const char *yol = argc == 2 ? argv[1] : "/proc/meminfo";
     FILE *dosya = fopen(yol, "r");
     if (!dosya) {
-        perror(yol);
+        if (errno == EACCES || errno == EPERM)
+            fprintf(stderr, "Dosyayı okuma yetkiniz yok: %s\n", yol);
+        else
+            perror(yol);
         return 1;
     }
 

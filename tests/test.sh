@@ -136,6 +136,30 @@ printf 'MemTotal: 10 kB\n' >> "$MEMINFO_DOSYASI"
 hata_bekle --rapor 1
 echo 'Geçti: eksik alan, sıfır kullanılabilir bellek, tekrarlı alan'
 
+# Root dosya izinlerini aşabildiğinden bu kontrolleri normal kullanıcıyla yap.
+if (( EUID != 0 )); then
+    export RAPOR_DIZINI="$gecici/izin"
+    cp tests/ornek.txt "$MEMINFO_DOSYASI"
+    chmod 000 "$MEMINFO_DOSYASI"
+    hata_bekle --rapor 1
+    grep -q 'okuma yetkiniz yok' "$gecici/err"
+    grep -q 'okuma yetkiniz yok' "$RAPOR_DIZINI/rapor.log"
+    chmod 600 "$MEMINFO_DOSYASI"
+    chmod 500 "$RAPOR_DIZINI"
+    hata_bekle --kaydet 1
+    grep -q 'yazma yetkiniz yok' "$gecici/err"
+    RAPOR_DIZINI="$RAPOR_DIZINI/alt" hata_bekle --kaydet 1
+    grep -q 'oluşturma yetkiniz yok' "$gecici/err"
+    chmod 700 "$RAPOR_DIZINI"
+    bash rapor.sh --kaydet >/dev/null
+    chmod 000 "$RAPOR_DIZINI"/*.csv
+    hata_bekle --gecmis 1
+    grep -q 'okuma yetkiniz yok' "$gecici/err"
+    hata_bekle --kaydet 1
+    grep -q 'yazma yetkiniz yok' "$gecici/err"
+    echo 'Geçti: kaynak, dizin ve CSV erişim izinleri'
+fi
+
 export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
 export RAPOR_DIZINI="$gecici/esik"
 [[ $(DUSUK_BELLEK_ESIGI=30 bash rapor.sh --rapor) == *'DÜŞÜK'* ]]

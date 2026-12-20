@@ -66,13 +66,16 @@ bagimliliklari_denetle() {
 }
 
 olcum_al() {
-    if [[ ! -x "$betik_dizini/sistem-bilgi" ]]; then
+    if [[ ! -f "$betik_dizini/sistem-bilgi" ]]; then
         hata_bildir 'Önce proje klasöründe make çalıştır.'
+        return 1
+    elif [[ ! -x "$betik_dizini/sistem-bilgi" ]]; then
+        hata_bildir 'sistem-bilgi programını çalıştırma yetkiniz yok.'
         return 1
     fi
     local veri
-    if ! veri=$("$betik_dizini/sistem-bilgi" "$kaynak"); then
-        gunluk_yaz HATA "Ölçüm alınamadı (kaynak: $kaynak)"
+    if ! veri=$("$betik_dizini/sistem-bilgi" "$kaynak" 2>&1); then
+        hata_bildir "Ölçüm alınamadı: $veri"
         return 1
     fi
     IFS=$'\t' read -r toplam uygun <<< "$veri"
@@ -141,7 +144,22 @@ olcum_kaydet() {
 
     local tarih=${zaman%%T*}
     local hedef="$rapor_dizini/bellek-$tarih.csv"
-    mkdir -p -- "$rapor_dizini" || return 1
+    local neden
+    if ! neden=$(LC_ALL=C mkdir -p -- "$rapor_dizini" 2>&1); then
+        if [[ $neden == *'Permission denied' ]]; then
+            hata_bildir "Rapor dizinini oluşturma yetkiniz yok: $rapor_dizini"
+        else
+            hata_bildir "Rapor dizini oluşturulamadı: $rapor_dizini"
+        fi
+        return 1
+    fi
+    if [[ ! -x $rapor_dizini || ( ! -e $hedef && ! -w $rapor_dizini ) ]]; then
+        hata_bildir "Rapor dizinine yazma yetkiniz yok: $rapor_dizini"
+        return 1
+    elif [[ -e $hedef && ! -w $hedef ]]; then
+        hata_bildir "Ölçüm dosyasına yazma yetkiniz yok: $hedef"
+        return 1
+    fi
     if ! csv_dosyaya_ekle "$hedef"; then
         hata_bildir "Ölçüm dosyasına yazılamadı: $hedef"
         return 1
@@ -155,6 +173,11 @@ olcum_kaydet() {
 
 gecmis_goster() {
     local -a dosyalar
+    local dosya
+    if [[ -d $rapor_dizini && ( ! -r $rapor_dizini || ! -x $rapor_dizini ) ]]; then
+        hata_bildir "Rapor dizinini okuma yetkiniz yok: $rapor_dizini"
+        return 1
+    fi
     shopt -s nullglob
     dosyalar=("$rapor_dizini"/*.csv)
     shopt -u nullglob
@@ -164,6 +187,12 @@ gecmis_goster() {
         return 1
     fi
 
+    for dosya in "${dosyalar[@]}"; do
+        if [[ ! -r $dosya ]]; then
+            hata_bildir "Geçmiş dosyasını okuma yetkiniz yok: $dosya"
+            return 1
+        fi
+    done
     local sonuc
     if ! sonuc=$(
         LC_ALL=C awk -F, \
