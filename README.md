@@ -1,5 +1,7 @@
 # Pardus Sistem Raporu
 
+[Üç arayüzde örnek kullanım](#demo) · [Kurulum](#kurulum) · [Test sonuçları](#testler)
+
 **Kullanılabilir bellek ne zaman en düşük seviyedeydi?** Pardus Sistem Raporu
 anlık bellek kullanımını gösterir, ölçümleri günlük CSV dosyalarına kaydeder
 ve kullanılabilir belleğin en düşük olduğu beş kaydı listeler.
@@ -8,6 +10,8 @@ ve kullanılabilir belleğin en düşük olduğu beş kaydı listeler.
 C programı Linux'un `/proc/meminfo` dosyasından ölçüm alır. Bash kullanım
 oranını hesaplar ve kayıtları yönetir. Komut satırı (CLI), whiptail (TUI)
 ve Zenity (GUI) işlemleri aynı `rapor_islemi` fonksiyonuna iletir.
+
+<a id="kurulum"></a>
 
 ## Kurulum ve çalıştırma
 
@@ -20,7 +24,7 @@ sudo apt update
 sudo apt install build-essential git bash mawk coreutils util-linux whiptail zenity cron
 ```
 
-Depoya erişimi olan bir hesapla projeyi indir. Mevcut bir kopyada
+Projeyi indir. Mevcut bir kopyada
 çalışıyorsan doğrudan proje klasörüne gir.
 
 ```bash
@@ -51,7 +55,7 @@ CSV kayıtlarında çubuk yer almaz.
 
 ![Pardus komut satırında örnek ölçüm ve yüzde 75 kullanım](docs/ekranlar/cli.png)
 
-C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
+C programı ölçümleri KiB cinsinden üretir. Bash görünür raporda bunları
 1024'e bölerek MiB'ye çevirir ve kullanım yüzdesini şu formülle hesaplar:
 
 ```text
@@ -60,9 +64,13 @@ C programı iki değeri KiB cinsinden üretir. Bash görünür raporda bunları
 
 `./sistem-bilgi tests/ornek.txt` komutuyla C programının ürettiği iki
 değeri görebilirsin. İlk sütun toplam, ikinci sütun kullanılabilir bellektir.
-`MemFree` yalnızca boş belleği gösterir. Hesapta kullanılan `MemAvailable`,
-Linux'un geri kazanabileceğini tahmin ettiği belleği de hesaba katar.
-CSV dosyasında ham KiB değerleri korunur.
+`./sistem-bilgi --ayrintili tests/ornek.txt` ayrıca boş belleği (`MemFree`)
+ve önbelleği (`Cached`) verir. Kaynakta bu alanlardan biri yoksa C ilgili
+sütuna `-` yazar ve rapor o satırı atlar. Sıfır değeri ise gösterilir.
+
+Kullanım oranı `MemAvailable` üzerinden hesaplanır. Linux bu tahminde
+geri kazanılabilecek belleği de hesaba katar. Önbellek ikinci kez eklenmez.
+CSV biçimi değişmez ve zaman, toplam bellek, kullanılabilir bellek alanlarını içerir.
 
 `--kaydet`, başarılı ölçümü `raporlar/bellek-YYYY-AA-GG.csv` dosyasına ekler.
 CSV başlığı yalnızca bir kez yazılır. Elle başlatılan kayıt ile cron kaydı
@@ -141,7 +149,30 @@ CLI kipi `awk`, `sort`, `date` ve `mkdir` kullanır. Grafik oturum gerektirmez.
 TUI kipi ayrıca `whiptail` gerektirir. CLI ve cron komutları menü paketi
 olmadan kullanılabilir.
 
-## Terminal menüsü
+## Erişim izinleri
+
+Ölçüm kaynağını okumak ve kayıt dizinine yazmak için gerekli izinleri
+kontrol et. Örneğin `Dosyayı okuma yetkiniz yok` hatasında okunabilen bir
+`MEMINFO_DOSYASI` seç. Kayıt dizinine yazamıyorsan kendi dizinini kullan.
+
+```bash
+RAPOR_DIZINI="$HOME/pardus-raporlar" bash rapor.sh --kaydet
+```
+
+<a id="demo"></a>
+
+## Üç arayüzde örnek kullanım
+
+Derlemeden sonra aşağıdaki komutları sırayla çalıştır. İki menüde de
+**Bellek raporu** seçeneğini aç. Her üç kipte de kullanım %75 olmalı.
+
+```bash
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --tui
+MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --gui
+```
+
+### Terminal menüsü
 
 Pardus'ta gerekirse `sudo apt install whiptail` ile menü paketini kur.
 Etkileşimli bir uçbirimde `bash rapor.sh --tui` komutunu çalıştır.
@@ -151,7 +182,7 @@ kaldırma onay ister.
 
 ![Whiptail menüsünde Bellek raporu seçili](docs/ekranlar/whiptail-menu.png)
 
-## Grafik menü
+### Grafik menü
 
 Pardus masaüstünde gerekirse `sudo apt install zenity` ile Zenity'yi kur.
 Proje klasöründe `bash rapor.sh --gui` çalıştır. Bir satır seçip **Aç**
@@ -162,23 +193,14 @@ gerekir. **Hayır** menüye döner. **Çıkış** menüyü kapatır.
 |---|---|
 | ![Zenity işlem menüsü](docs/ekranlar/zenity-menu.png) | ![Zenity bellek raporunda yüzde 75 kullanım](docs/ekranlar/zenity.png) |
 
-Üç kipte aynı ölçümü karşılaştırmak için derlemeden sonra şunları çalıştır.
-İki menüde de **Bellek raporu** seçeneğini aç.
-
-```bash
-MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --rapor
-MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --tui
-MEMINFO_DOSYASI=tests/ornek.txt bash rapor.sh --gui
-```
-
 ## Mimari
 
 Zamanlama işlemleri `lib/cron-fonksiyonlari.sh` dosyasındadır. Kullanıcının
 crontab tablosunda yalnız `# pardus-rapor:yonetilen` ile işaretlenen etkin
 görevler yönetilir.
 
-- `src/sistem.c`: `MemTotal` ve `MemAvailable` alanlarını sıradan bağımsız
-  okur, birimi ve tutarlılığı denetler.
+- `src/sistem.c` alanları adlarına göre bulur. Birimi, tekrarlanan alanları
+  ve ölçümlerin toplam belleği aşıp aşmadığını denetler.
 - `rapor.sh`: CLI seçeneklerini ortak Bash fonksiyonlarına yönlendirir.
 - `lib/rapor-fonksiyonlari.sh`: ölçüm, rapor, CSV kayıt, geçmiş, eşik
   denetimi, bağımlılık denetimi ve günlük iş kurallarını içerir.
@@ -194,56 +216,22 @@ verilen satır numaraları [lib/rapor-fonksiyonlari.sh](lib/rapor-fonksiyonlari.
 
 | No | Özellik | Uygulama | Dosya ve satır |
 |---|---|---|---|
-| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:30](lib/gui-fonksiyonlari.sh#L30), [187](lib/rapor-fonksiyonlari.sh#L187) |
+| 1 | Üç kip | CLI, TUI ve GUI aynı işlemi çağırır. | [rapor.sh:21](rapor.sh#L21), [lib/tui-fonksiyonlari.sh:5](lib/tui-fonksiyonlari.sh#L5), [lib/gui-fonksiyonlari.sh:34](lib/gui-fonksiyonlari.sh#L34), [218](lib/rapor-fonksiyonlari.sh#L218) |
 | 2 | Cron | Görev ekleme, durum sorgulama ve kaldırma | [lib/cron-fonksiyonlari.sh:27](lib/cron-fonksiyonlari.sh#L27) |
 | 3 | Günlük | Tarihli hatalar `2>>` ile, bilgi ve uyarılar `>>` ile aynı günlüğe eklenir. | [16](lib/rapor-fonksiyonlari.sh#L16), [18](lib/rapor-fonksiyonlari.sh#L18), [29](lib/rapor-fonksiyonlari.sh#L29) |
-| 4 | Fonksiyonlar | Yardım, ölçüm alma ve rapor gösterme | [3](lib/rapor-fonksiyonlari.sh#L3), [68](lib/rapor-fonksiyonlari.sh#L68), [87](lib/rapor-fonksiyonlari.sh#L87) |
+| 4 | Fonksiyonlar | Yardım, ölçüm alma ve rapor gösterme | [3](lib/rapor-fonksiyonlari.sh#L3), [68](lib/rapor-fonksiyonlari.sh#L68), [90](lib/rapor-fonksiyonlari.sh#L90) |
 | 5 | Koşul ve döngü | Bağımlılık denetiminde `case`, `for` ve `if` | [44](lib/rapor-fonksiyonlari.sh#L44) |
 | 6 | Bash dizisi | Gerekli programların listesi | [47](lib/rapor-fonksiyonlari.sh#L47) |
-| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [169–173](lib/rapor-fonksiyonlari.sh#L169-L173) |
-| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [170](lib/rapor-fonksiyonlari.sh#L170) |
+| 7 | Üç komutlu boru hattı | `awk` kayıtları süzer, `sort` sıralar, ikinci `awk` ilk beş kaydı seçer. | [200–204](lib/rapor-fonksiyonlari.sh#L200-L204) |
+| 8 | Düzenli ifade | `awk` ikinci ve üçüncü sütunun yalnızca rakamlardan oluştuğunu `^[0-9]+$` ile denetler. | [201](lib/rapor-fonksiyonlari.sh#L201) |
 | 9 | Ayarlar | Ölçüm kaynağı, dizin, eşik ve cron adımı ortamdan okunur. | [rapor.sh:6](rapor.sh#L6), [lib/cron-fonksiyonlari.sh:7](lib/cron-fonksiyonlari.sh#L7) |
-| 10 | Hata kontrolü | Geçersiz eşik, eksik program, yazılamayan dosya ve çıkış kodları | [35](lib/rapor-fonksiyonlari.sh#L35), [44](lib/rapor-fonksiyonlari.sh#L44), [133](lib/rapor-fonksiyonlari.sh#L133), [187](lib/rapor-fonksiyonlari.sh#L187) |
+| 10 | Hata kontrolü | Geçersiz eşik, eksik program, okuma ve yazma izinleri, çıkış kodları | [src/sistem.c:49](src/sistem.c#L49), [159](lib/rapor-fonksiyonlari.sh#L159), [35](lib/rapor-fonksiyonlari.sh#L35), [44](lib/rapor-fonksiyonlari.sh#L44), [138](lib/rapor-fonksiyonlari.sh#L138), [218](lib/rapor-fonksiyonlari.sh#L218) |
+
+<a id="testler"></a>
 
 ## Doğrulama durumu
 
-- 18 Aralık 2026'da Pardus'ta `make test` ile 23 test grubu geçti.
-  Bellek çubuğu için boş ve tam dolu durumlar ile %2,4 ve %2,5 arasındaki
-  yuvarlama sınırı test edildi. Sabit örnekte CLI, whiptail ve Zenity
-  ekranlarında %75 kullanım ve 15 dolu bölme görüldü.
-
-- 16 Aralık 2026'da Pardus üzerinde günlük yönlendirmesi güncellendikten
-  sonra `make test` ile 23 test grubu geçti. Geçersiz eşik denemesinde
-  çıkış kodu 2 oldu. Önceki `BILGI` ve `UYARI` satırları korundu ve
-  günlüğe bir `HATA` satırı eklendi.
-
-- Bash sözdizimi Git Bash ile doğrulandı.
-- Sabit örneklerde beklenen kullanım oranları `%75` ve `%25` olarak testlere
-  eklendi.
-- Linux üzerinde `make test`, GitHub Actions Ubuntu çalıştırıcısında geçti.
-- Pardus 25.2 üzerinde GCC 14.2 ve GNU Make 4.4.1 ile `make test` geçti; canlı
-  `--rapor`, `--csv` ve sabit örnek çıktıları doğrulandı.
-- Pardus 25 üzerinde 12 Aralık 2026'da `make clean && make test` 9 test
-  grubuyla geçti; gerçek ölçümle `--kaydet` ve `--gecmis` doğrulandı.
-- Pardus 25.2 üzerinde `make clean && make test` ile eşzamanlı CSV yazımı,
-  geçersiz eşikte yardım ve cron yönetimi doğrulandı. Cron yönetim testleri
-  gerçek kullanıcı tablosu yerine geçici bir test tablosu kullanır.
-- 14 Aralık 2026'da Pardus 25.2 üzerinde `make test` geçti. Gerçek whiptail
-  menüsü ve CLI aynı sabit örnekte %75 kullanım gösterdi. Hayır ile cron
-  ekleme iptal edildi ve Esc ile menülerden çıkıldı.
-- Aynı oturumda gerçek cron servisi bir dakikalık zamanlamayla CSV ölçümü ve
-  günlük kaydı üretti. İkinci eklemede tek görev kaldı. Deneme görevi
-  kaldırıldı ve crontab başlangıç durumuna döndü.
-- Debian 13 üzerinde `make CC=tcc test` ile 23 test grubu geçti.
-  `tests/gui-test.sh` Zenity ve crontab komutlarını taklit ederek rapor
-  eşitliğini, iptal ve onay akışlarını ve hata iletilerini denetler.
-  Bu test sırasında grafik pencere açılmaz.
-- 16 Aralık 2026'da Pardus 25 üzerinde `0b6aa01` sürümü Git paketinden
-  (`git bundle`) boş bir klasöre klonlandı. GCC 14.2.0 ile
-  `make clean && make && make test` çalıştırıldı ve 23 test grubu geçti.
-  CLI, whiptail ve Zenity 4.1.90 aynı örnekte 4096 MiB toplam bellek,
-  1024 MiB kullanılabilir bellek ve %75 kullanım gösterdi.
-- Zenity'de ölçüm kaydı, görev ekleme ve kaldırma onayları Esc ile
-  iptal edildi. CSV oluşmadı ve öncesiyle karşılaştırılan `crontab -l`
-  çıktısı değişmedi. Kayıt onaylandığında CSV'ye başlık ve tek ölçüm
-  yazıldı. Aynı ölçüm **Geçmişi göster** penceresinde görüntülendi.
+- **Derleme ve testler** — Pardus 25 üzerinde GCC 14.2 ile `make clean && make && make test` çalıştırıldı. Normal kullanıcıyla 26 test grubu geçti.
+- **Üç arayüz** — CLI, whiptail ve Zenity sabit örnekte %75 kullanım, 97,7 MiB boş bellek ve 512 MiB önbellek gösterdi.
+- **İzinler ve kayıt** — Okunamayan kaynak ve CSV, yazılamayan dizin, geçersiz ölçüm ve eşzamanlı dosya yazımı sınandı.
+- **Zamanlama** — Pardus'ta bir dakikalık cron denemesinde CSV ve günlük kaydı oluştu. Görev ikinci kez eklenince çoğalmadı. Deneme sonunda görev kaldırıldı.
