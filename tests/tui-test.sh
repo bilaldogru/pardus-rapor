@@ -51,7 +51,7 @@ onay_kodu=1
 printf '%s\n' 1 > "$gecici/sira"
 printf '%s\n' rapor kaydet gecmis cron ekle kaldir ESC IPTAL > "$gecici/secimler"
 tui_ac
-[[ $(head -n 4 "$gecici/mesajlar") == "$beklenen" ]]
+[[ $(head -n "$(wc -l <<< "$beklenen")" "$gecici/mesajlar") == "$beklenen" ]]
 grep -q '^Kaydedildi:' "$gecici/mesajlar"
 grep -q ',4194304,1048576$' "$gecici/mesajlar"
 [[ $(< "$gecici/sira") == 9 ]]

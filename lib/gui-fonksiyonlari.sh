@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 
 gui_ac() {
-    local secim soru sonuc kod
+    local secim soru sonuc kod baslik
     while true; do
         # Gizli sütun işlem adını taşır, kullanıcı Türkçe açıklamayı görür.
-        secim=$(zenity --list --title='Pardus Sistem Raporu' --width=440 --height=380 \
+        secim=$(zenity --list --title='Pardus Sistem Raporu' --width=540 --height=385 \
+            --text='Bellek takibi ve otomatik kayıt' \
             --ok-label='Aç' --cancel-label='Çıkış' --hide-column=1 --print-column=1 \
-            --column='Kod' --column='İşlem' \
-            rapor 'Bellek raporu' kaydet 'Ölçümü kaydet' gecmis 'Geçmişi göster' \
-            cron-durum 'Zamanlanmış görevi göster' cron-ekle 'Görev ekle' \
-            cron-kaldir 'Görevi kaldır') || {
+            --column='Kod' --column='İşlem' --column='Açıklama' \
+            rapor 'Bellek raporu' 'Anlık kullanım ve önbellek' \
+            kaydet 'Ölçümü kaydet' 'Günlük CSV dosyasına ekle' \
+            gecmis 'Geçmişi göster' 'Kullanılabilir belleğin en düşük 5 kaydı' \
+            cron-durum 'Görev durumu' 'Otomatik kayıt saatlerini gör' \
+            cron-ekle 'Görev ekle' 'Düzenli ölçüm başlat' \
+            cron-kaldir 'Görevi kaldır' 'Otomatik kaydı durdur') || {
             kod=$?
             (( kod == 1 )) && return 0
             return "$kod"
@@ -28,7 +32,13 @@ gui_ac() {
         fi
 
         if sonuc=$(rapor_islemi "--$secim" 2>&1); then
-            zenity --info --no-markup --title='İşlem sonucu' --text="$sonuc"
+            case "$secim" in
+                rapor) baslik='Bellek raporu' ;;
+                gecmis) baslik='Ölçüm geçmişi (KiB)' ;;
+                kaydet) baslik='Ölçüm kaydedildi' ;;
+                *) baslik='Zamanlama' ;;
+            esac
+            zenity --info --no-markup --title="$baslik" --width=460 --text="$sonuc"
         else
             zenity --error --no-markup --title='İşlem başarısız' --text="$sonuc"
         fi

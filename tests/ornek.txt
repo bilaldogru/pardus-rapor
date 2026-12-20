@@ -1,3 +1,4 @@
 MemFree: 100000 kB
+Cached: 524288 kB
 MemAvailable: 1048576 kB
 MemTotal: 4194304 kB

@@ -35,12 +35,14 @@ static int alan_oku(const char *satir, const char *alan, unsigned long long *son
 
 int main(int argc, char **argv)
 {
-    if (argc > 2) {
-        fprintf(stderr, "Kullanım: %s [meminfo-dosyası]\n", argv[0]);
+    int ayrintili = argc > 1 && strcmp(argv[1], "--ayrintili") == 0;
+    int ilk = 1 + ayrintili;
+    if (argc > ilk + 1) {
+        fprintf(stderr, "Kullanım: %s [--ayrintili] [meminfo-dosyası]\n", argv[0]);
         return 2;
     }
     /* İsteğe bağlı yol, sabit test verisiyle aynı kodu çalıştırır. */
-    const char *yol = argc == 2 ? argv[1] : "/proc/meminfo";
+    const char *yol = argc > ilk ? argv[ilk] : "/proc/meminfo";
     FILE *dosya = fopen(yol, "r");
     if (!dosya) {
         if (errno == EACCES || errno == EPERM)
@@ -51,27 +53,46 @@ int main(int argc, char **argv)
     }
 
     char satir[512];
-    unsigned long long toplam = 0, uygun = 0;
-    int toplam_sayisi = 0, uygun_sayisi = 0;
+    enum { TOPLAM, UYGUN, BOS, ONBELLEK, ALAN_SAYISI };
+    const char *adlar[] = {"MemTotal:", "MemAvailable:", "MemFree:", "Cached:"};
+    unsigned long long deger[ALAN_SAYISI] = {0};
+    int bulundu[ALAN_SAYISI] = {0};
+    int sinir = ayrintili ? ALAN_SAYISI : 2;
     while (fgets(satir, sizeof satir, dosya)) {
-        int t = alan_oku(satir, "MemTotal:", &toplam);
-        int u = alan_oku(satir, "MemAvailable:", &uygun);
-        if (t < 0 || u < 0 || (!strchr(satir, '\n') && !feof(dosya))) {
-            fprintf(stderr, "Geçersiz bellek kaydı.\n");
+        if (!strchr(satir, '\n') && !feof(dosya)) {
+            fprintf(stderr, "Bellek kaydı çok uzun.\n");
             fclose(dosya);
             return 1;
         }
-        toplam_sayisi += t;
-        uygun_sayisi += u;
+        for (int i = 0; i < sinir; i++) {
+            int sonuc = alan_oku(satir, adlar[i], &deger[i]);
+            if (sonuc == 0)
+                continue;
+            if (sonuc < 0 || bulundu[i]) {
+                fprintf(stderr, "Geçersiz veya tekrarlanan alan: %s\n", adlar[i]);
+                fclose(dosya);
+                return 1;
+            }
+            bulundu[i] = 1;
+            break;
+        }
     }
     int hata = ferror(dosya);
-    if (fclose(dosya) || hata || toplam_sayisi != 1 || uygun_sayisi != 1 ||
-        toplam == 0 || uygun > toplam) {
+    if (fclose(dosya) || hata || !bulundu[TOPLAM] || !bulundu[UYGUN] ||
+        !deger[TOPLAM] || deger[UYGUN] > deger[TOPLAM] ||
+        deger[BOS] > deger[TOPLAM] || deger[ONBELLEK] > deger[TOPLAM]) {
         fprintf(stderr, "Bellek verisi okunamadı, eksik veya tutarsız.\n");
         return 1;
     }
 
-    /* Bash için iki sütun, ikisi de KiB. */
-    printf("%llu\t%llu\n", toplam, uygun);
+    /* Eksik isteğe bağlı alanı sıfır ölçümünden ayır. */
+    printf("%llu\t%llu", deger[TOPLAM], deger[UYGUN]);
+    for (int i = BOS; i < sinir; i++) {
+        if (bulundu[i])
+            printf("\t%llu", deger[i]);
+        else
+            printf("\t-");
+    }
+    putchar('\n');
     return 0;
 }

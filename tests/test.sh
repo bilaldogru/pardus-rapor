@@ -9,6 +9,11 @@ export MEMINFO_DOSYASI="$PWD/tests/ornek.txt"
 [[ $(bash rapor.sh --csv) == *',4194304,1048576' ]]
 echo 'Geçti: ham ölçüm, yüzde, CSV'
 
+[[ $(./sistem-bilgi --ayrintili "$MEMINFO_DOSYASI") == $'4194304\t1048576\t100000\t524288' ]]
+rapor=$(bash rapor.sh --rapor)
+[[ $rapor == *'Boş bellek'*'97.7 MiB'*'Önbellek'*'512.0 MiB'* ]]
+echo 'Geçti: ayrıntılı ölçüm ve geriye uyumlu CSV'
+
 export MEMINFO_DOSYASI="$gecici/yuzde verisi"
 yuzde_bekle() {
     local toplam=$1 uygun=$2 beklenen=$3 cubuk=$4 rapor
@@ -135,6 +140,14 @@ printf 'MemAvailable: 0 kB\n' >> "$MEMINFO_DOSYASI"
 printf 'MemTotal: 10 kB\n' >> "$MEMINFO_DOSYASI"
 hata_bekle --rapor 1
 echo 'Geçti: eksik alan, sıfır kullanılabilir bellek, tekrarlı alan'
+
+printf 'MemTotal: 10 kB\nMemAvailable: 5 kB\n' > "$MEMINFO_DOSYASI"
+[[ $(./sistem-bilgi --ayrintili "$MEMINFO_DOSYASI") == $'10\t5\t-\t-' ]]
+printf 'Cached: 0 kB\n' >> "$MEMINFO_DOSYASI"
+[[ $(./sistem-bilgi --ayrintili "$MEMINFO_DOSYASI") == $'10\t5\t-\t0' ]]
+printf 'Cached: 1 kB\n' >> "$MEMINFO_DOSYASI"
+hata_bekle --rapor 1
+echo 'Geçti: eksik, sıfır ve tekrarlanan önbellek alanları'
 
 # Root dosya izinlerini aşabildiğinden bu kontrolleri normal kullanıcıyla yap.
 if (( EUID != 0 )); then

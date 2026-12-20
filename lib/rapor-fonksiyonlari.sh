@@ -74,11 +74,11 @@ olcum_al() {
         return 1
     fi
     local veri
-    if ! veri=$("$betik_dizini/sistem-bilgi" "$kaynak" 2>&1); then
+    if ! veri=$("$betik_dizini/sistem-bilgi" "$@" "$kaynak" 2>&1); then
         hata_bildir "Ölçüm alınamadı: $veri"
         return 1
     fi
-    IFS=$'\t' read -r toplam uygun <<< "$veri"
+    IFS=$'\t' read -r toplam uygun bos onbellek <<< "$veri"
 }
 
 dusuk_bellek_mi() {
@@ -89,9 +89,11 @@ dusuk_bellek_mi() {
 
 rapor_goster() {
     # Kullanılabilir bellek, boş belleğin yanında geri kazanılabilir alanı da içerir.
-    LC_ALL=C awk -v t="$toplam" -v u="$uygun" 'BEGIN {
+    LC_ALL=C awk -v t="$toplam" -v u="$uygun" -v b="$bos" -v c="$onbellek" 'BEGIN {
         printf "Toplam bellek       %.1f MiB\n", t / 1024
         printf "Kullanılabilir      %.1f MiB\n", u / 1024
+        if (b != "-") printf "Boş bellek          %.1f MiB\n", b / 1024
+        if (c != "-") printf "Önbellek            %.1f MiB\n", c / 1024
         yuzde = 100 * (t-u) / t
         # Her bölme 5 yüzde puanı gösterir. En yakın bölmeye yuvarla.
         dolu = int(yuzde / 5 + 0.5)
@@ -219,7 +221,7 @@ rapor_islemi() {
         --rapor|--csv|--kaydet) esik_dogrula || return 2 ;;
     esac
     case "$secenek" in
-        --rapor) olcum_al && rapor_goster || kod=$? ;;
+        --rapor) olcum_al --ayrintili && rapor_goster || kod=$? ;;
         --csv) csv_goster || kod=$? ;;
         --kaydet) olcum_kaydet || kod=$? ;;
         --gecmis) gecmis_goster || kod=$? ;;
